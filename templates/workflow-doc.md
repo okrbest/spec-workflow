@@ -16,6 +16,9 @@
   [구현 규율]({{WORKFLOW_DOC_TO_ROOT}}/.specify/implementation-discipline.md)의 절차를 직접 따르고 미설치 사실을 기록한다.
 
 준비가 끝나면 `node .specify/scripts/check-workflow-wiring.mjs`가 `Workflow wiring OK`를 출력하는지 확인한다.
+이어서 `node .specify/scripts/check-agent-setup.mjs`로 쓰는 앱마다 spec-kit 스킬과 Superpowers 플러그인의 상태를 확인한다.
+`missing`은 설명에 나온 방법으로 설치한다. `check`는 스크립트가 판정하지 못한 항목이므로 그 앱의 새 세션에서 스킬 목록을 확인한다.
+쓰지 않는 앱은 `--agents claude,codex`처럼 빼고 실행한다. 플러그인을 설치한 뒤에는 세션을 새로 연다.
 
 ## 요청을 먼저 분류한다
 
@@ -142,7 +145,9 @@ node .specify/scripts/check-workflow-wiring.mjs
 node .specify/scripts/tests/workflow-env.test.mjs
 node .specify/scripts/tests/workflow-wiring.test.mjs
 node .specify/scripts/tests/upgrade-integrations.test.mjs
+node .specify/scripts/tests/agent-setup.test.mjs
 specify integration status --json
+node .specify/scripts/check-agent-setup.mjs   # 개인 환경. 결과는 개발자마다 다르다
 ```
 <!-- IF FORK -->
 

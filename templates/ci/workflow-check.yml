@@ -23,6 +23,7 @@ jobs:
       - run: node .specify/scripts/tests/workflow-env.test.mjs
       - run: node .specify/scripts/tests/workflow-wiring.test.mjs
       - run: node .specify/scripts/tests/upgrade-integrations.test.mjs
+      - run: node .specify/scripts/tests/agent-setup.test.mjs
 <!-- IF FORK -->
       - run: node .specify/scripts/tests/upstream-sync.test.mjs
 <!-- END IF FORK -->

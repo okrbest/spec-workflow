@@ -96,7 +96,7 @@ for (const fork of [false, true]) for (const defaultAgent of Object.keys(AGENT_S
     }
     assert.match(run(target, 'specify', ['workflow', 'resolve', 'speckit']), /project:project-converge/);
     if (fork && defaultAgent === 'claude') {
-      for (const suite of ['workflow-wiring', 'upgrade-integrations']) {
+      for (const suite of ['workflow-wiring', 'upgrade-integrations', 'agent-setup']) {
         const result = run(target, 'node', [`.specify/scripts/tests/${suite}.test.mjs`]);
         assert.match(result, /^# fail 0$/m);
         assert.match(result, /^# skipped 0$/m);
