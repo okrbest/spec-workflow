@@ -52,6 +52,7 @@ spec-workflow/
 | [09 문제 해결](docs/09-troubleshooting.md) | 증상별 원인과 해결 |
 | [10 기존 프로젝트 적용](docs/10-adopt-existing.md) | 기존 spec-kit·코드·규칙을 보존하며 표준을 적용한다 |
 | [11 설치 후 동작 확인](docs/11-smoke-test.md) | 세 앱에서 실제 스킬 실행과 연결을 확인한다 |
+| [12 에이전트별 설치와 상태 확인](docs/12-agent-setup.md) | 앱마다 spec-kit·Superpowers가 적용됐는지 확인하고 빠진 것을 설치한다 |
 
 ## 빠른 시작
 
@@ -63,6 +64,7 @@ export SPEC_WORKFLOW="$PWD/spec-workflow"
 ```
 
 1. [00 환경 준비](docs/00-prerequisites.md)로 specify CLI 1.4.5와 에이전트별 Superpowers를 설치한다.
+   `$TARGET`에서 `node "$SPEC_WORKFLOW/scripts/check-agent-setup.mjs"`로 [설치 상태](docs/12-agent-setup.md)를 확인한다.
 2. [02 프로젝트 프로필](docs/02-project-profile.md)을 채운다.
 3. `$TARGET`에서 작업 브랜치를 만들고 [03 독자 프로젝트 도입](docs/03-adopt-standalone.md)을 순서대로 따라 한다.
 4. 포크 프로젝트라면 03의 11단계 뒤에 [04 포크 프로젝트 도입](docs/04-adopt-fork.md#도입-순서)의 1~5절을 끼워 넣는다.
@@ -76,6 +78,7 @@ export SPEC_WORKFLOW="$PWD/spec-workflow"
 
 ```bash
 node scripts/tests/workflow-env.test.mjs
+node scripts/tests/agent-setup.test.mjs
 node scripts/tests/upstream-sync.test.mjs
 node tools/tests/render.test.mjs
 # specify CLI 1.4.5가 설치된 환경에서 실제 도입까지 확인한다.

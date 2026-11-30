@@ -61,6 +61,13 @@ specify --version
 위의 `/plugin`, `/plugins`, `/add-plugin`은 앱 안에 입력한다. Bash 명령이 아니다.
 설치 방법은 [Superpowers 원본 안내](https://github.com/obra/superpowers#installation)와 [Codex 플러그인 안내](https://learn.chatgpt.com/docs/plugins)에서 확인한다.
 메뉴가 없으면 앱 버전과 플러그인 지원을 확인한다. 프로젝트 파일을 설치했다고 개인 환경의 플러그인까지 설치됐다고 판단하지 않는다.
+앱별 설치 순서와 설치 뒤 확인 명령은 [12 에이전트별 설치와 상태 확인](12-agent-setup.md)에 자세히 적었다.
+
+설치한 뒤 대상 저장소에서 상태를 확인한다. `missing`이 없어야 하고, `check`는 앱 안에서 직접 확인한다.
+
+```bash
+node "$SPEC_WORKFLOW/scripts/check-agent-setup.mjs"   # 도입한 저장소에서는 node .specify/scripts/check-agent-setup.mjs
+```
 
 새 세션에서 다음 스킬을 발견하고 내용을 읽을 수 있는지 확인한다.
 

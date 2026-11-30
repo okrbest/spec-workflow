@@ -17,6 +17,20 @@
 | 렌더링 도구가 `unknown placeholder {{UPSTREAM_...}}`로 멈춘다 | 독자 프로젝트(`WORKFLOW_FORK="false"`)에 포크 템플릿을 렌더링했다 | 포크라면 `WORKFLOW_FORK="true"`와 포크 값을 채운다. 아니라면 포크 템플릿을 쓰지 않는다 |
 | `specify init`이 기존 파일을 덮어썼다 | 저장소에서 바로 `--force`로 실행했다 | `git checkout`으로 되돌리고 임시 디렉터리에서 스캐폴딩을 만든다 |
 
+## 에이전트 환경
+
+`node .specify/scripts/check-agent-setup.mjs`의 출력과 함께 본다. 설치 방법은 [12](12-agent-setup.md)에 있다.
+
+| 증상 | 원인 | 해결 |
+|---|---|---|
+| 새 세션에 Superpowers 스킬이 없다. `superpowers missing` | 그 앱에 플러그인을 설치하지 않았다. 다른 앱에 설치한 것은 공유되지 않는다 | 앱마다 [12의 2절](12-agent-setup.md#2-도구별로-설치한다)대로 설치하고 세션을 새로 연다 |
+| Codex 설정에는 Superpowers가 켜져 있는데 스킬이 없다. `not in codex plugin list` | 예전 마켓플레이스로 설치한 항목을 지금 판이 읽지 않는다 | `codex plugin list`에서 `superpowers@<마켓플레이스>`를 확인하고 `/plugins`나 `codex plugin add`로 다시 설치한다 |
+| Claude Code에서 `installed, but not enabled for this repository` | 플러그인을 다른 저장소의 프로젝트 범위로만 설치했다 | 사용자 범위로 설치하거나 이 저장소에서 다시 설치한다 |
+| Cursor가 계속 `check`로 나온다 | Cursor에는 플러그인 목록 명령이 없다 | 정상이다. 새 Agent 대화에서 [12의 3절](12-agent-setup.md#3-새-세션에서-확인한다) 문장으로 확인한다 |
+| 설치했는데 열려 있던 세션에 스킬이 없다 | 세션은 시작할 때의 플러그인만 읽는다 | 세션을 새로 연다 |
+| `spec-kit missing ... missing speckit-plan` | 받은 브랜치에 그 통합의 스킬이 없다 | `git status`와 무시 규칙을 확인하고 구성 검사를 실행한다. 통합 전체가 없으면 [03](03-adopt-standalone.md)의 스캐폴딩 단계를 확인한다 |
+| `specify cli check ... see the upgrade guide` | CLI 판이 저장소의 스캐폴딩 판과 다르다 | 일상 개발에는 영향이 없다. 업그레이드를 하려면 [08](08-upgrade.md)을 따른다 |
+
 ## 일상 개발
 
 | 증상 | 원인 | 해결 |

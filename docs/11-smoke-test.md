@@ -17,13 +17,14 @@ CLI status는 `ok`, 수정·누락·잘못된 manifest 경로·미검사 manifes
 
 이 표준 저장소의 `tools/tests/adoption.test.mjs`는 실제 specify CLI 1.4.5로 독자·포크와 기본 도구를 바꾼 여섯 조합을 검사한다.
 에이전트 모델이나 개인 플러그인 설치는 이 테스트가 실행하지 않는다.
+개인 환경은 `node .specify/scripts/check-agent-setup.mjs`로 확인한다. 앱별 설치와 판정 기준은 [12](12-agent-setup.md)에 있다.
 
 ## 각 도구에서 새 세션을 연다
 
 Claude·Codex·Cursor마다 아래를 확인한다. 한 앱의 성공을 다른 앱의 성공으로 대신하지 않는다.
 
 1. 대상 저장소를 열고 문맥 파일과 운영 문서를 읽게 한다. 실제 읽은 파일과 적용할 규칙을 확인한다.
-2. [00](00-prerequisites.md)의 Superpowers 스킬 목록을 확인하고 실제 내용을 로드한다. 이름만 언급한 것은 로드 증거가 아니다.
+2. [12의 3절](12-agent-setup.md#3-새-세션에서-확인한다)의 문장으로 Superpowers 스킬 목록을 확인하고 실제 내용을 로드한다. 이름만 언급한 것은 로드 증거가 아니다.
 3. 설계 선택이 있는 작은 기능을 입력한다. brainstorming 뒤 constitution을 작성·확인하고 specify로 넘어가는지 확인한다.
    별도 writing-plans 계획을 만들어 실행을 시작하면 연결이 잘못된 것이다.
 4. plan·tasks를 만든다. clarify·analyze가 필요하면 실행한다. 태스크에 파일·의존성·검증 명령을 적는다.

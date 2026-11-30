@@ -116,10 +116,10 @@ source "$(git rev-parse --git-dir)/spec-workflow-adopt.env"
 S="$SPEC_WORKFLOW/scripts"
 mkdir -p .specify/scripts/lib .specify/scripts/bash .specify/scripts/tests
 cp "$S/lib/workflow-env.mjs" .specify/scripts/lib/
-cp "$S/check-workflow-wiring.mjs" .specify/scripts/
+cp "$S/check-workflow-wiring.mjs" "$S/check-agent-setup.mjs" .specify/scripts/
 cp "$S/bash/upgrade-integrations.sh" .specify/scripts/bash/
 cp "$S/tests/fixture.mjs" "$S/tests/workflow-env.test.mjs" "$S/tests/workflow-wiring.test.mjs" \
-  "$S/tests/upgrade-integrations.test.mjs" .specify/scripts/tests/
+  "$S/tests/upgrade-integrations.test.mjs" "$S/tests/agent-setup.test.mjs" .specify/scripts/tests/
 chmod +x .specify/scripts/bash/upgrade-integrations.sh
 ```
 
@@ -257,6 +257,7 @@ bash .specify/scripts/bash/upgrade-integrations.sh
 node .specify/scripts/tests/workflow-env.test.mjs
 node .specify/scripts/tests/workflow-wiring.test.mjs
 node .specify/scripts/tests/upgrade-integrations.test.mjs
+node .specify/scripts/tests/agent-setup.test.mjs
 specify integration status --json          # status ok, 수정·누락 0
 specify workflow resolve speckit           # converge: project:project-converge
 ```
@@ -264,7 +265,8 @@ specify workflow resolve speckit           # converge: project:project-converge
 `git status`에는 `.specify/`, 에이전트의 `speckit-*`, 문맥 파일, 운영 문서, CI 파일, `.gitignore`, `specs/001-adopt-workflow/`만 보여야 한다.
 포크는 ledger도 보인다. 개인 설정(`.claude/settings.local.json` 등)이 보이면 무시 규칙을 고친다.
 
-구성 검사 후 [11 설치 후 동작 확인](11-smoke-test.md)으로 실제 스킬 연결을 확인한다.
+구성 검사 후 `node .specify/scripts/check-agent-setup.mjs`로 앱별 [적용 상태](12-agent-setup.md)를 확인하고,
+[11 설치 후 동작 확인](11-smoke-test.md)으로 실제 스킬 연결을 확인한다.
 
 ## 13. 커밋하고 선형으로 반영한다
 
