@@ -99,6 +99,10 @@ export function agentsOf(env) {
 
 export const skillDirOf = agent => AGENT_SKILL_DIRS[agent];
 
+// Skills every integration carries, named without the `speckit-` prefix. The core ones are composed with the preset.
+export const CORE_SKILLS = ['specify', 'plan', 'tasks', 'implement', 'clarify', 'analyze', 'checklist', 'constitution', 'converge'];
+export const skillsOf = env => [...CORE_SKILLS, 'agent-context-update', ...(isFork(env) ? ['sync'] : [])];
+
 export const contextFilesOf = env => env.WORKFLOW_CONTEXT_FILES.split(/\s+/).filter(Boolean);
 
 // WORKFLOW_EXTRA_CHECKS: "file|text;file|text" — project-specific files that must contain a text.

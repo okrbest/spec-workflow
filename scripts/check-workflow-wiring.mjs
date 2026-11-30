@@ -6,7 +6,7 @@ import { dirname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { agentsOf, contextFilesOf, extraChecksOf, isFork, readWorkflowEnv, skillDirOf } from './lib/workflow-env.mjs';
+import { CORE_SKILLS as coreSkills, agentsOf, contextFilesOf, extraChecksOf, isFork, readWorkflowEnv, skillDirOf, skillsOf } from './lib/workflow-env.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const errors = [];
@@ -57,8 +57,7 @@ const DISCIPLINE_SKILLS = [
   'receiving-code-review', 'verification-before-completion', 'finishing-a-development-branch',
 ];
 const TASK_CHECKS = ['품질 게이트', '종단 검증', 'SC 검증', '코드 리뷰', '태스크 ID'];
-const coreSkills = ['specify', 'plan', 'tasks', 'implement', 'clarify', 'analyze', 'checklist', 'constitution', 'converge'];
-const skills = [...coreSkills, 'agent-context-update', ...(fork ? ['sync'] : [])];
+const skills = skillsOf(env);
 
 // 1-2. Scaffold: configured integrations installed, the default as configured, managed files unchanged.
 const integration = readJson('.specify/integration.json');
