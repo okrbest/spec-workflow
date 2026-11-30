@@ -1,4 +1,4 @@
-// spec-workflow v1.0.0
+// spec-workflow v1.3.0
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -194,6 +194,59 @@ test('upstream self-references and partial trailers do not subtract', t => {
   const result = f.run(['update']);
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(pendingIn(f.ledger()), [c1, c2]);
+});
+
+test('a reverted upstream pick becomes pending and a later reapplication processes it again', t => {
+  const f = fixture(t);
+  const hash = f.upstreamCommit('fix');
+  assert.equal(f.run(['update']).status, 0);
+  f.git('switch', '-q', '-c', 'sync/upstream-test');
+  f.git('cherry-pick', '-x', hash);
+  const picked = f.git('rev-parse', 'HEAD');
+  f.git('revert', '--no-edit', picked);
+  f.git('commit', '--amend', '--no-edit', '--trailer', `Upstream-Revert: ${COMMIT_URL}${hash}`);
+  assert.equal(f.run(['next']).stdout.split('\t')[0], hash);
+  f.git('cherry-pick', '-x', hash);
+  assert.equal(f.run(['next']).stdout, '');
+});
+
+test('parents precede children even when upstream commit clocks disagree across a merge', t => {
+  const f = fixture(t);
+  const tree = f.upGit('rev-parse', 'HEAD^{tree}');
+  const commit = (name, year, parents) => {
+    const r = spawnSync('git', ['commit-tree', tree, ...parents.flatMap(p => ['-p', p]), '-m', name], {
+      cwd: f.up, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_DATE: `${year}-01-01T00:00:00Z`, GIT_COMMITTER_DATE: `${year}-01-01T00:00:00Z` },
+    });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.trim();
+  };
+  const a = commit('parent', 2030, [f.upGit('rev-parse', 'HEAD')]);
+  const b = commit('child', 2020, [a]);
+  const c = commit('side', 2025, [a]);
+  const merge = commit('merge', 2035, [b, c]);
+  f.upGit('update-ref', 'refs/heads/main', merge);
+  assert.equal(f.run(['update']).status, 0);
+  const pending = pendingIn(f.ledger());
+  for (const [parent, child] of [[a, b], [a, c], [b, merge], [c, merge]]) {
+    assert.ok(pending.indexOf(parent) < pending.indexOf(child), `${parent} must precede ${child}`);
+  }
+});
+
+test('signals exposes changes introduced only by a merge', t => {
+  const f = fixture(t);
+  f.upGit('switch', '-q', '-c', 'side');
+  f.upstreamCommit('side change', { 'side.txt': 'side\n' });
+  f.upGit('switch', '-q', 'main');
+  f.upstreamCommit('main change', { 'main.txt': 'main\n' });
+  f.upGit('merge', '--no-ff', '--no-commit', 'side');
+  f.writeIn(f.up, { 'merge-only.txt': 'must not disappear\n' });
+  f.upGit('add', '-A');
+  f.upGit('commit', '-q', '-m', 'merge with extra changes');
+  const hash = f.upGit('rev-parse', 'HEAD');
+  assert.equal(f.run(['update']).status, 0);
+  const result = f.run(['signals', hash]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(signalSection(result.stdout, 'MERGE REVIEW').join('\n'), /merge-only\.txt/);
 });
 
 test('a commit recorded twice is subtracted once and appendix rows survive regeneration', t => {

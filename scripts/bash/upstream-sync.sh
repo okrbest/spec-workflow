@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spec-workflow v1.0.0 — upstream sync module (enabled when WORKFLOW_FORK="true")
+# spec-workflow v1.3.0 — upstream sync module (enabled when WORKFLOW_FORK="true")
 # Per-commit upstream sync helper. See .specify/upstream-policy.md and the speckit-sync skill.
 # It refreshes the mirror, lists unprocessed upstream commits oldest first, prints evaluation
 # material and records exclude/spec/baseline decisions in the ledger. It never cherry-picks, resets
@@ -87,9 +87,11 @@ section_hashes() {
 # mirror, so upstream's own messages never count.
 processed_hashes() {
   {
-    git log --format=%B "$MIRROR..$BASE" |
-      { grep -oE "\(cherry picked from commit [0-9a-f]{40}|^Upstream: $COMMIT_URL_ERE/[0-9a-f]{40}" || true; } |
-      { grep -oE '[0-9a-f]{40}$' || true; }
+    # Replay provenance in ancestry order: a revert cancels a pick; a later pick restores it.
+    git log --reverse --topo-order --format=%B "$MIRROR..$BASE" |
+      { grep -oE "\(cherry picked from commit [0-9a-f]{40}|^Upstream(-Revert)?: $COMMIT_URL_ERE/[0-9a-f]{40}" || true; } |
+      awk '{ hash = substr($0, length($0) - 39); if ($0 ~ /^Upstream-Revert:/) delete done[hash]; else done[hash] = 1 }
+        END { for (hash in done) print hash }'
     section_hashes "$EXCLUDED_TITLE" "$SPEC_TITLE"
     local baseline
     for baseline in $(section_hashes "$BASELINE_TITLE"); do
@@ -102,7 +104,7 @@ processed_hashes() {
 pending() {
   local processed
   processed=$(processed_hashes)
-  git log --reverse --date=format:%Y-%m-%d --format='%H%x09%ad%x09%s' "$BASE..$MIRROR" |
+  git log --reverse --topo-order --date=format:%Y-%m-%d --format='%H%x09%ad%x09%s' "$BASE..$MIRROR" |
     awk -F'\t' 'NR == FNR { done[$0] = 1; next } !($1 in done)' <(printf '%s\n' "$processed") -
 }
 
@@ -110,7 +112,7 @@ pending() {
 last_processed() {
   local processed last
   processed=$(processed_hashes)
-  last=$(git log --reverse --format=%H "$BASE..$MIRROR" |
+  last=$(git log --reverse --topo-order --format=%H "$BASE..$MIRROR" |
     awk 'NR == FNR { done[$0] = 1; next } ($0 in done) { last = $0 } END { print last }' <(printf '%s\n' "$processed") -)
   [[ -n $last ]] || last=$(git merge-base "$BASE" "$MIRROR" 2>/dev/null || true)
   [[ -n $last ]] || last=$(section_hashes "$BASELINE_TITLE" | tail -n 1)
@@ -163,7 +165,7 @@ write_ledger() {
     echo "# $MIRROR 미반영 커밋 목록"
     echo
     echo "\`$target\`에 반영되지 않은 \`$MIRROR\`(원본 \`$REMOTE_REF\`) 커밋 목록이다(오래된 순)."
-    echo '`speckit-sync` 스킬이 이 목록을 갱신하고 소비한다. spec-workflow v1.0.0'
+    echo '`speckit-sync` 스킬이 이 목록을 갱신하고 소비한다. spec-workflow v1.3.0'
     echo
     echo "- 원본 최신 커밋: \`${tip:0:8}\` $(commit_link "$tip") ($tip_date)"
     echo "- 기준: \`git log $ref..$MIRROR\`에서 처리 기록(커밋 본문의 원본 기록, 아래 부록과 기준선)을 뺀 목록$note"
@@ -245,6 +247,15 @@ cmd_signals() {
   echo '=== COMMIT ==='
   git log -1 --date=format:%Y-%m-%d --format='%H%n%s%n%ad' "$full"
   if [[ $parents -gt 1 ]]; then echo "parents: $parents (MERGE)"; else echo "parents: $parents"; fi
+
+  if [[ $parents -gt 1 ]]; then
+    echo '=== MERGE REVIEW (do not exclude without inspecting merge-only changes) ==='
+    if [[ $parents -eq 2 ]]; then
+      git -c core.quotePath=false show --remerge-diff --format= "$full" | or_none
+    else
+      echo 'UNAVAILABLE (more than two parents); inspect every parent diff and the resulting tree.'
+    fi
+  fi
 
   echo '=== SIZE ==='
   if [[ $parents -eq 0 ]]; then

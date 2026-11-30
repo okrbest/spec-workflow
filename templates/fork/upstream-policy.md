@@ -7,6 +7,7 @@
 
 원본 커밋을 merge commit 하나로 일괄 반영하지 않는다.
 미반영 커밋을 오래된 순서로 한 커밋씩 평가하고, 커밋마다 사용자의 명시적인 결정을 받아 다음 중 하나로 처리한다.
+날짜보다 의존 순서를 우선한다. 도구는 `--reverse --topo-order`로 부모를 자식보다 먼저 나열한다.
 
 | 처리 | 기준 | 기록 |
 |---|---|---|
@@ -27,6 +28,16 @@
 - 처리 기록은 세 가지다. 포크 자체 커밋(`{{UPSTREAM_MIRROR}}..<기준>`) 본문의 원본 기록, ledger(`{{UPSTREAM_LEDGER}}`)의 제외·spec 부록,
   그리고 ledger 기준선 부록에 적은 커밋과 그 조상이다. 원본 커밋 자체의 본문은 세지 않는다.
 - 별도 상태 파일은 두지 않는다. ledger의 미반영 표는 매번 다시 계산하고, 부록은 사람이 기록한 결정이므로 보존한다.
+- 반영을 revert하면 revert 커밋에 `Upstream-Revert: {{UPSTREAM_COMMIT_URL}}/<원본 전체 해시>`를 남긴다.
+  도구는 포크의 원본 기록을 순서대로 읽어 반영을 취소하고, 이후 새 `Upstream:` 기록이 생기면 다시 처리된 것으로 센다.
+  일반 revert 메시지는 해석하지 않는다. 제외·spec·기준선 기록은 별도 결정이므로 자동 취소하지 않는다.
+
+## 병합 때 추가한 변경도 검토한다
+
+원본 merge commit의 개별 커밋을 모두 평가했어도 merge 자체를 곧바로 제외하지 않는다.
+`signals`의 `MERGE REVIEW`와 `git show --remerge-diff <원본 SHA>`로 병합 때 추가한 코드와 충돌 해결을 확인한다.
+추가 변경이 없거나 포크에 동등한 결과가 있음을 검증한 경우에만 exclude한다. 나머지는 adapt 또는 spec으로 처리한다.
+부모가 셋 이상이면 각 부모와 최종 트리의 차이를 직접 검토한다.
 
 ## 도입할 때 기준선을 정한다
 
@@ -44,7 +55,7 @@ bash .specify/scripts/bash/upstream-sync.sh baseline <원본 SHA> "<어떻게 �
 
 1. 작업 트리가 깨끗한지 확인한다. 추적되지 않은 파일이 있어도 멈추고, 사용자 작업을 보존할 방법을 정한다.
 2. `git fetch origin` 후 `{{WORKFLOW_MAIN_BRANCH}}` 브랜치를 `origin/{{WORKFLOW_MAIN_BRANCH}}` 위치로 fast-forward하고, `sync/upstream-YYYYMMDD` 작업 브랜치를 만든다.
-   예전 sync 브랜치는 `git cherry {{WORKFLOW_MAIN_BRANCH}} <브랜치>`의 출력이 없거나(fast-forward 반영) 모든 줄이 `-`이면(rebase merge 반영)
+   예전 sync 브랜치는 fetch한 뒤 `git cherry origin/{{WORKFLOW_MAIN_BRANCH}} <브랜치>`의 출력이 없거나(fast-forward 반영) 모든 줄이 `-`이면(rebase merge 반영)
    이미 들어간 것이므로 재사용하지 않는다.
 3. `bash .specify/scripts/bash/upstream-sync.sh update`로 원본을 fetch하고 mirror를 갱신한다.
    fetch가 실패하거나, mirror가 분기되었거나, mirror가 다른 worktree에 체크아웃되어 있으면 도구가 거부한다. 그때는 멈추고 보고한다.
@@ -52,6 +63,7 @@ bash .specify/scripts/bash/upstream-sync.sh baseline <원본 SHA> "<어떻게 �
    충돌 예측은 현재 HEAD 기준이므로, 이 세션에서 앞서 반영한 커밋이 예측에 반영된다.
 5. 의도, 포크 변경과의 관계, 의미 충돌, 아직 반영하지 않은 선행 커밋에 대한 의존을 분석하고 보고한다.
    텍스트 충돌이 없어도 포크가 바꾼 원본 파일, 보호 경로, CI·서명·배포 설정, 로캘의 의미 충돌을 검토한다.
+   원본 의도가 불명확하면 PR·이슈·테스트에서 근거를 찾는다. adapt·spec은 가져올 효과와 유지할 포크 동작을 각각 검증한다.
 6. 사용자의 결정을 받은 뒤에만 반영하거나 기록한다. exclude와 spec은
    `upstream-sync.sh exclude <해시> <사유>`와 `upstream-sync.sh to-spec <해시> <spec>`으로 기록한다.
 7. cherry-pick·adapt 직후 그 커밋이 건드린 영역의 테스트를 실행한다. 실패하면 먼저 반영 전 커밋에서 같은 검사를 실행해서
@@ -79,4 +91,4 @@ bash .specify/scripts/bash/upstream-sync.sh baseline <원본 SHA> "<어떻게 �
 - 작업 브랜치가 아니라 기본 브랜치를 기준으로 하는 충돌 예측과 미반영 계산
 - 규모만으로 spec 전환을 정하는 기준
 
-<!-- spec-workflow v1.0.0 -->
+<!-- spec-workflow v1.3.0 -->
