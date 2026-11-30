@@ -21,14 +21,9 @@ source "$(git rev-parse --git-dir)/spec-workflow-adopt.env"
 
 ## 0. 준비한다
 
-개발자마다 한 번 한다.
-
-- **Git 2.40 이상**(원본 동기화의 충돌 예측이 `git merge-tree --write-tree --merge-base`를 쓴다)과 **Node 20 이상**
-- **specify CLI 1.4.5**: spec-kit 저장소의 설치 안내에 따라 `uv tool`로 설치하고 `specify --version`이 1.4.5인지 확인한다.
-  버전이 다르면 이 표준의 합성 절차(통합별 재합성)가 그대로 맞는지 [08](08-upgrade.md)부터 확인한다.
-- **Superpowers**: 쓰는 에이전트마다 플러그인 목록에서 설치한다. 새 세션을 열고 스킬 목록에 `brainstorming`,
-  `test-driven-development`, `verification-before-completion`, `systematic-debugging`이 보이는지 확인한다.
-  설치되지 않은 에이전트에서는 구현 규율 문서의 절차를 직접 따르고, 미설치 사실을 기록한다.
+개발자마다 [00 환경 준비](00-prerequisites.md)를 진행한다. Git·Node·uv·specify CLI 설치 명령과 에이전트별 Superpowers 설치 방법을 그 문서에 모았다.
+기본 프로필은 `WORKFLOW_AGENTS="claude codex cursor-agent"`, `WORKFLOW_CONTEXT_FILES="AGENTS.md CLAUDE.md"`다.
+CLI·앱·플러그인 버전과 실제 발견한 스킬을 도입 명세에 기록한다. 스킬을 못 읽으면 설치 완료로 표시하지 않는다.
 
 ## 1. 작업 브랜치와 상태 파일을 만든다
 
@@ -43,7 +38,7 @@ printf 'if [ -f .specify/workflow.env ]; then source .specify/workflow.env; fi\n
 ```
 
 `.specify/`가 이미 있으면 그 저장소는 spec-kit을 쓰고 있다. 이 문서를 그대로 따르면 4단계가 기존 설정과 constitution을 덮어쓰므로 여기서 멈춘다.
-그런 저장소는 [10의 "옮길 때의 순서"](10-reference-projects.md#옮길-때의-순서)를 따른다.
+그런 저장소는 [10 기존 프로젝트 적용](10-adopt-existing.md)를 따른다.
 
 ## 2. 설정 파일을 만든다
 
@@ -156,6 +151,10 @@ node "$SPEC_WORKFLOW/tools/render.mjs" --env .specify/workflow.env \
   블록의 링크는 저장소 루트 기준이므로, 하위 디렉터리의 파일에 넣으면 링크를 그 파일 기준 상대 경로로 고친다.
   Cursor는 `AGENTS.md`도 읽으므로 보통은 `AGENTS.md` 하나로 충분하다.
 
+Claude에는 `CLAUDE.md`를 명시적으로 연결한다. 최신 버전의 `AGENTS.md` 직접 읽기는 버전·설정과 상위 `CLAUDE.md` 존재 여부에 따라 달라진다.
+기본값처럼 두 문맥 파일을 관리하거나, `WORKFLOW_CONTEXT_FILES="AGENTS.md"`로 두고 기존 `CLAUDE.md`에 `@AGENTS.md` 한 줄을 추가한다.
+기존 Claude 지침은 유지한다. [Claude 공식 문서](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools)를 따른다.
+
 ```bash
 source "$(git rev-parse --git-dir)/spec-workflow-adopt.env"
 for file in $WORKFLOW_CONTEXT_FILES; do
@@ -193,7 +192,7 @@ cat "$SPEC_WORKFLOW/templates/gitignore.fragment" >> .gitignore
 다음 두 가지를 프로젝트에서 확인한다.
 
 1. **에이전트 디렉터리가 통째로 무시되는가.** `git check-ignore -v .claude/skills/speckit-plan/SKILL.md`처럼 확인한다.
-   무시된다면 `speckit-*`만 다시 포함한다. 예(eigent, `.claude/`와 `.agents/`를 통째로 무시하는 저장소):
+   무시된다면 `speckit-*`만 다시 포함한다. 예를 들어 `.claude/`를 통째로 무시한다면:
 
    ```gitignore
    !/.claude/
@@ -205,7 +204,7 @@ cat "$SPEC_WORKFLOW/templates/gitignore.fragment" >> .gitignore
 
 2. **커밋 훅·포매터가 spec-kit 관리 파일을 고치는가.** lint-staged, pre-commit, 라이선스 헤더 도구, 포매터를 확인한다.
    관리 파일이 바뀌면 manifest 해시가 어긋나서 구성 검사가 실패한다. 해당 도구의 ignore에 `.specify/`를 넣고,
-   그 보호 장치가 사라지지 않게 `WORKFLOW_EXTRA_CHECKS`에 적는다. 예: `".prettierignore|.specify/;licenses/update_license.js|'.specify'"`.
+   그 보호 장치가 사라지지 않게 `WORKFLOW_EXTRA_CHECKS`에 적는다. 예: `".prettierignore|.specify/"`.
    생성 파일과 preset 조각이 문서 lint(markdownlint 등)에 걸리면 `.specify/templates/`, `.specify/presets/`, `.specify/extensions/`,
    에이전트의 `speckit-*` 디렉터리를 그 도구의 ignore에 넣는다.
 
@@ -223,6 +222,7 @@ grep -rn '<!-- PROJECT:' .specify/memory/constitution.md .specify/implementation
 `specs/001-adopt-workflow/`에 짧게 쓴다. spec-kit 명령은 아직 쓰지 않는다.
 
 - `spec.md`: 도입 목적, 프로필 요약, 성공 기준(구성 검사 통과, 테스트 통과, 모든 통합 합성)
+- constitution: 설치 템플릿은 초안이다. 설치 후 `speckit-constitution`으로 프로젝트의 코딩·아키텍처·품질 원칙을 확정한다
 - `plan.md`: 프로필에서 정한 값과 판단, 고친 기존 파일 목록
 - `tasks.md`: 이 문서의 단계 목록
 - `verification.md`: 12단계의 실행 결과
@@ -263,6 +263,8 @@ specify workflow resolve speckit           # converge: project:project-converge
 
 `git status`에는 `.specify/`, 에이전트의 `speckit-*`, 문맥 파일, 운영 문서, CI 파일, `.gitignore`, `specs/001-adopt-workflow/`만 보여야 한다.
 포크는 ledger도 보인다. 개인 설정(`.claude/settings.local.json` 등)이 보이면 무시 규칙을 고친다.
+
+구성 검사 후 [11 설치 후 동작 확인](11-smoke-test.md)으로 실제 스킬 연결을 확인한다.
 
 ## 13. 커밋하고 선형으로 반영한다
 

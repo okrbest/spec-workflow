@@ -1,49 +1,53 @@
 # 02. 프로젝트 프로필
 
-도입하기 전에 아래 표를 채운다. 각 항목은 정해진 자리 하나로만 들어간다([01의 결합 모델](01-concepts.md#결합-모델-프로젝트-특성은-정해진-자리로만-들어간다)).
-에이전트에게 도입을 맡길 때는 채운 프로필을 함께 넘긴다. 모르는 항목은 저장소를 조사해서 채우고, 판단이 필요한 항목만 사용자에게 묻는다.
-
-"예시"는 eigent(Electron + React 렌더러, Python 백엔드·서버, eigent-ai/eigent 포크)에서 실제로 쓴 값이다.
+설치 전에 대상 저장소의 값을 정한다. 아래 기본값과 예시는 형식을 설명하기 위한 것이며 특정 제품의 설정이 아니다.
+기존 프로젝트는 저장소에서 확인하고, 새 프로젝트는 사용자 요구를 바탕으로 정한다. 모르는 값을 과거 사례에서 가져오지 않는다.
 
 ## 기본 모듈
 
-| 항목 | 질문 | 들어가는 곳 | 예시(eigent) |
-|---|---|---|---|
-| 프로젝트 이름 | 문서 제목에 쓸 이름은? | `WORKFLOW_PROJECT_NAME` | `Eigent 포크` |
-| 기본 브랜치 | 공표 기준 브랜치는? | `WORKFLOW_MAIN_BRANCH` | `main` |
-| 에이전트 | 팀이 쓰는 코딩 에이전트는? | `WORKFLOW_AGENTS` | `claude codex` |
-| 기본 에이전트 | 가장 많이 쓰는 에이전트는? preset이 먼저 합성되는 통합이다 | `WORKFLOW_DEFAULT_AGENT` | `claude` |
-| 문맥 파일 | 에이전트가 읽는 지침 파일은? 모두 같은 파일을 읽으면 하나 | `WORKFLOW_CONTEXT_FILES` | `AGENTS.md`(Claude Code와 Codex 모두 읽음) |
-| 운영 문서 | 대상 저장소의 워크플로 문서를 어디에 둘까? | `WORKFLOW_DOC` | `docs/fork-workflow.md` |
-| 아키텍처 영역 | 영역과 경계는? 먼저 읽어야 할 규칙 문서는? | constitution 원칙 II | 렌더러·Electron·backend·server, `docs/design-system/design.md`, `docs/product-terminology.md` |
-| 생성 파일 | 직접 고치면 안 되는 생성물은? | constitution 원칙 II | `src/style/generated` |
-| 라이선스 | 새 파일의 저작권 헤더 정책은? | constitution 원칙 II | 업스트림 관례 유지(Eigent.ai 헤더), `.specify/`는 제외 |
-| 도구 | 패키지 관리자와 실행 도구는? | constitution 원칙 III | npm(lockfile 커밋 금지), Python은 uv |
-| 품질 게이트 | push 전에 반드시 통과해야 할 검사는? | constitution 원칙 III, 운영 문서 | `npm run lint`, `npm run type-check`, 변경 관련 vitest |
-| 기준선 | 이미 실패하는 검사가 있나? | constitution 원칙 III, 구현 규율 | eslint 오류 44개(업스트림), 전체 vitest의 기존 실패 |
-| 영역별 검증 | 영역마다 쓰는 검증 명령은? | 구현 규율의 "이 프로젝트의 검증 수단" | 변경 vitest, `uv run --group dev pytest`, Electron e2e 스크립트 |
-| 다국어·도메인 원칙 | 프로젝트에 필요한 추가 원칙은? | constitution 원칙 VIII 이후 | 로캘 구조와 `check:i18n` |
-| 커밋 훅·포매터 | 커밋 때 파일을 고치는 도구가 있나? spec-kit 관리 파일을 건드리나? | `.prettierignore` 등 + `WORKFLOW_EXTRA_CHECKS` | lint-staged가 `*.py`에 라이선스 헤더, `*.json`에 prettier → `.specify/` 제외 |
-| 에이전트 디렉터리 무시 | `.claude/`·`.agents/`가 통째로 무시되나? | `.gitignore` 재포함 규칙 | 업스트림이 둘 다 무시 → `speckit-*`만 재포함 |
-| CI | 워크플로 검사를 어디서 돌릴까? | `.github/workflows/workflow-check.yml` | GitHub Actions |
+| 항목 | 들어가는 곳 | 기본값 또는 작성 방법 |
+|---|---|---|
+| 프로젝트 이름 | `WORKFLOW_PROJECT_NAME` | 대상 프로젝트 이름 |
+| 기본 브랜치 | `WORKFLOW_MAIN_BRANCH` | `main`. 기존 저장소는 실제 기본 브랜치 |
+| 에이전트 | `WORKFLOW_AGENTS` | `claude codex cursor-agent` |
+| 기본 에이전트 | `WORKFLOW_DEFAULT_AGENT` | `claude`. 팀이 선택한 통합으로 변경 가능 |
+| 문맥 파일 | `WORKFLOW_CONTEXT_FILES` | `AGENTS.md CLAUDE.md`. 공유하려면 CLAUDE.md에서 `@AGENTS.md` import |
+| 운영 문서 | `WORKFLOW_DOC` | `docs/workflow.md` |
+| 아키텍처 | constitution 원칙 II | 실제 영역·경계·설계 문서. 새 프로젝트는 constitution·plan에서 정한다 |
+| 생성 파일 | constitution 원칙 II | 실제 생성 경로와 재생성 명령. 없으면 없음 |
+| 라이선스 | constitution 원칙 II | 대상 저장소의 라이선스·저작권 고지·헤더 규칙 |
+| 개발 도구 | constitution 원칙 III | 언어·패키지 관리자·lockfile 정책. Python은 uv 사용 |
+| 품질 게이트 | constitution 원칙 III, 운영 문서 | 빌드·테스트·lint·타입 검사 등 실제 실행할 명령 |
+| 실패 기준선 | 구현 규율 | 시작 커밋, 실행 명령, 실패 목록. 실행 전에는 미측정으로 기록 |
+| 영역별 검증 | 구현 규율 | 변경 범위별 단위·통합·종단 검사 명령과 필요한 테스트 환경 |
+| 도메인 규칙 | constitution 원칙 VIII 이후 | 보안·데이터·다국어 등 프로젝트에 필요한 원칙 |
+| 커밋 훅·포매터 | ignore 설정, `WORKFLOW_EXTRA_CHECKS` | 실제 관리 파일을 바꾸는 도구만 확인해서 제외 규칙 작성 |
+| 에이전트 무시 규칙 | `.gitignore` | 세 통합의 `speckit-*`는 공유하고 개인 설정은 제외 |
+| CI | `.github/workflows/workflow-check.yml` 또는 기존 CI | 검사 명령을 대상 CI에서 실행 |
 
-## 포크 모듈(원본을 포크한 경우)
+코드가 없는 새 프로젝트는 아직 실행할 수 없는 테스트를 통과로 쓰지 않는다.
+첫 plan·tasks에 검증 환경 구축을 포함하고, 구현 전 기준선을 측정한다.
 
-| 항목 | 질문 | 들어가는 곳 | 예시(eigent) |
-|---|---|---|---|
-| 원본 원격 | 원본을 가리키는 원격 이름과 브랜치는? | `UPSTREAM_REMOTE`, `UPSTREAM_BRANCH` | `upstream`, `main` |
-| mirror | 원본을 따라가는 로컬 브랜치 이름은? | `UPSTREAM_MIRROR` | `upstream-main` |
-| 원본 링크 | 원본 커밋 URL의 앞부분은? | `UPSTREAM_COMMIT_URL` | `https://github.com/eigent-ai/eigent/commit` |
-| ledger | 미반영 목록을 어디에 둘까? | `UPSTREAM_LEDGER` | `spec-docs/upstream/upstream-main-unmerged-commits.md` |
-| 보호 경로 | 원본 변경을 특히 조심해서 볼 경로는? | `UPSTREAM_PROTECTED_PATHS` | DB 마이그레이션, `.github/workflows/`, 생성 토큰, 로캘, 서명·빌드 설정, 포크가 수정한 원본 파일 |
-| 마이그레이션 | DB 마이그레이션 경로는? | `UPSTREAM_MIGRATION_PATHS` | `alembic/versions/`, `migrations/` |
-| 수정한 원본 파일 | 포크가 고친 원본 소유 파일은? | 운영 문서의 "수정한 원본 소유 파일" 표 | `AGENTS.md`, `.gitignore`, `.prettierignore`, `.markdownlintignore`, `licenses/update_license.js` |
-| 시작 상태 | 원본과 이력을 공유하나? 원본 기록 없이 받아 온 커밋이 있나? | 기준선 필요 여부([04의 2절](04-adopt-fork.md#2-시작-상태를-판정한다)) | 공유, 분기점 이후 기록 없는 반영 없음 → 기준선 불필요 |
-| 커밋 직후 검증 | 원본 커밋을 반영한 직후 영역별로 무엇을 돌릴까? | 동기화 스킬 2-5절 | 변경 vitest, backend `--group dev`, server `--extra dev` + 테스트 전용 환경 변수 |
-| 운영상 확인 | 원본 변경이 배포·사용자 데이터에 미칠 영향을 어디까지 볼까? | 동기화 스킬의 분석 단계 | 릴리스 워크플로의 비밀값 전제, 기기 데이터 이전 |
+## 포크 모듈
 
-## 프로필을 채우는 요령
+| 항목 | 들어가는 곳 | 기본값 또는 작성 방법 |
+|---|---|---|
+| 원본 원격·브랜치 | `UPSTREAM_REMOTE`, `UPSTREAM_BRANCH` | `upstream`, 원본의 실제 기본 브랜치 |
+| mirror | `UPSTREAM_MIRROR` | `upstream-main` |
+| 원본 링크 | `UPSTREAM_COMMIT_URL` | `https://github.com/OWNER/REPO/commit`의 OWNER·REPO를 실제 원본으로 변경 |
+| ledger | `UPSTREAM_LEDGER` | `spec-docs/upstream/upstream-unmerged-commits.md` |
+| 보호 경로 | `UPSTREAM_PROTECTED_PATHS` | 포크가 고친 파일, CI, 배포, 로캘, 데이터 이전 등 실제 보호 대상의 정규식 |
+| 마이그레이션 | `UPSTREAM_MIGRATION_PATHS` | 실제 DB 마이그레이션 경로의 정규식. 없으면 아무 경로도 매칭하지 않는 `a^` |
+| 수정한 원본 파일 | 운영 문서의 표 | 경로·수정 내용·이유를 기록한다. 없으면 없음 |
+| 시작 상태 | 기준선 여부 | 공통 조상과 이전 반영 기록을 확인한다. [04](04-adopt-fork.md#2-시작-상태를-판정한다) 참조 |
+| 반영 직후 검증 | 동기화 스킬 2-5절 | 변경 영역의 회귀 테스트·타입 검사·통합 검사 등 |
+| 운영 영향 | 동기화 스킬 분석 단계 | 사용자 데이터, 설정, 배포, 외부 서비스 등 실제 영향 |
 
-- 값은 저장소에서 확인한다. 예를 들어 품질 게이트는 CI 설정에서, 커밋 훅은 `.husky/`·`.lintstagedrc*`·`pre-commit` 설정에서 찾는다.
-- 이미 실패하는 검사는 도입 전에 한 번 실행해서 기준선을 저장한다. 기준선 없이 "통과"를 요구하면 첫날부터 모든 작업이 실패한다.
-- 정하기 어려운 값(기본 에이전트, 라이선스 정책, 기준선 커밋)은 사용자에게 묻는다. 나머지는 근거와 함께 제안한다.
+원본 URL과 기준선 SHA는 추측하지 않는다. 보호할 경로를 비워 두는 대신 해당 없음과 이유를 기록한다.
+
+## 값을 어디서 확인하나
+
+- 기본 브랜치와 원본은 Git remote와 저장소 설정에서 확인한다.
+- 품질 게이트는 CI, 패키지 스크립트, 테스트 설정에서 확인한다.
+- 커밋 훅과 포매터는 해당 설정에서 확인한다. 예시는 도구가 실제로 있을 때만 적용한다.
+- 이미 실패하는 검사는 시작 커밋에서 실행한 결과로 판단한다. 다른 저장소의 실패 수치를 복사하지 않는다.

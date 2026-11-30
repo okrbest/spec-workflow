@@ -1,72 +1,80 @@
 # 01. 개념과 결합 모델
 
+이 표준은 spec-kit과 Superpowers를 처음 설치하는 환경에서도 같은 절차를 적용하도록 문서·템플릿·검사를 제공한다.
+다른 제품 저장소의 파일, 기술 스택, 실패 기준선, 개발 이력을 요구하지 않는다.
+
 ## 두 도구는 맡는 일이 다르다
 
-| 도구 | 맡는 일 | 산출물 | 어디에 사는가 |
-|---|---|---|---|
-| spec-kit | 무엇을 왜 만드는가. 명세 → 계획 → 과제 → 구현 → converge 파이프라인 | `specs/<NNN-기능>/`의 spec·plan·tasks·quickstart·verification | 저장소(커밋) |
-| Superpowers | 어떻게 만드는가. brainstorming, TDD, 완료 전 검증, 원인 조사 같은 구현 규율 | 산출물 없음. 대화 중에 적용하는 절차 | 개발자 환경(플러그인) |
+| 도구 | 역할 | 정본 |
+|---|---|---|
+| spec-kit | 원칙·요구사항·기술 계획·작업 목록을 작성하고 구현 상태를 관리한다 | constitution, `specs/<feature>/spec.md`, `plan.md`, `tasks.md` |
+| Superpowers | 설계를 탐색하고 작업을 격리한다. 태스크를 구현하며 TDD·리뷰·검증·브랜치 마무리를 진행한다 | spec-kit 산출물을 입력으로 사용하고 증거는 `verification.md`에 남긴다 |
 
-두 도구를 그대로 함께 설치하면 서로를 모른다. spec-kit의 `speckit-implement` 원본에는 Superpowers 언급이 없고,
-Superpowers의 `brainstorming`은 설계 승인 뒤 자기 `writing-plans`로 넘어가려 한다. 이 표준은 둘 사이를 다음처럼 잇는다.
+## 결합 순서
 
-- spec-kit이 계획·과제·구현의 정본을 갖는다. 결합 워크플로에서는 Superpowers의 `writing-plans`·`executing-plans`·
-  `subagent-driven-development`를 쓰지 않는다.
-- Superpowers는 두 자리에서 쓴다. 설계 선택이 남았을 때의 `brainstorming`, 그리고 implement·converge·원본 동기화 중의
-  `test-driven-development`·`verification-before-completion`·`systematic-debugging`이다.
-- 규율은 **자동으로 적용되지 않는다.** 설치되어 있다는 것만으로는 아무것도 걸리지 않으므로, preset이 implement 명령 앞에
-  "구현 규율 문서를 읽고 스킬을 명시적으로 로드하라"는 지시를 붙인다.
+아래는 새 기능·설계 변경의 순서다. 모든 요청에 먼저 [분류 절차](06-daily-workflow.md#요청을-먼저-분류한다)를 적용한다.
+조회는 읽기 전용으로 끝내고, 기존 작업은 미완료 단계부터 이어간다. 단순 수정과 국소 버그 수정은 조건을 확인한 뒤 단축 절차로 진행한다.
+작업 중 요구·설계·계약의 영향이 커지면 전체 결합 흐름으로 전환한다.
 
-## 네 층과 선택 모듈
+```text
+brainstorming
+  → constitution 작성 또는 기존 원칙 확인
+  → specify → (clarify) → plan → tasks → (analyze)
+  → implement
+      → using-git-worktrees: 격리 환경 준비·확인
+      → subagent-driven-development 또는 executing-plans
+          + test-driven-development
+      → requesting-code-review → receiving-code-review
+      → verification-before-completion
+  → converge: 명세와 구현 비교, 남은 작업은 tasks로 환류
+  → finishing-a-development-branch
+```
 
-| 층 | 내용 | 표준으로 고정한 것 | 프로젝트가 채우는 것 |
-|---|---|---|---|
-| 1. 도구 | specify CLI, Superpowers 플러그인 | CLI 1.4.5, 플러그인 설치 방법 | 쓰는 에이전트 목록 |
-| 2. 스캐폴딩 | `.specify/`, 에이전트별 skills 디렉터리 | 임시 디렉터리 생성, 다중 통합 합성 절차 | 기본 통합, 문맥 파일 |
-| 3. 규칙 | constitution, 구현 규율, preset, converge overlay, 핸드오프 규칙 | 표준 원칙 7개, preset 문장, 핸드오프 블록 | 기술 스택, 품질 게이트, 기준선, 프로젝트 규칙 문서, 라이선스 |
-| 4. 검증·운영 | 구성 검사, 테스트, CI, 업그레이드 스크립트, 선형 병합 | 검사 항목, 테스트, 업그레이드 순서 | 커밋 훅·포매터 특이 사항(추가 검사) |
-| 선택: 원본 동기화 | 커밋별 평가 절차, 도구, ledger, 스킬 | 처리 5종, 원본 기록 형식, 안전장치, 기준선 | 원격·mirror·원본 URL, 보호·마이그레이션 경로, 검증 명령 |
+`constitution`은 처음 도입하거나 원칙을 바꿀 때 작성한다. 이후 기능에서는 기존 원칙이 맞는지 확인한다.
+`clarify`와 `analyze`는 선택·보완 단계다. 실행한 검사에서 중요한 충돌을 찾으면 먼저 해결한다.
+worktree는 구현 코드 수정 전에 준비한다. 문서 작성부터 격리가 필요하면 더 일찍 만들고 implement에서 재사용한다.
 
-## 결합 모델: 프로젝트 특성은 정해진 자리로만 들어간다
+## 계획은 하나로 유지한다
 
-이 표준의 핵심은 **프로젝트마다 다른 값이 들어가는 자리를 미리 정해 두는 것**이다. 자리가 정해져 있으면 표준을 바꿔도
-다시 복사하기 쉽고, 검사가 빠진 값을 찾아낼 수 있다.
+Superpowers의 기본 brainstorming은 writing-plans로 이어진다. 이 결합에서는 그 자리를 spec-kit의 constitution·specify·plan·tasks가 맡는다.
+별도의 writing-plans 계획을 만들지 않는다. 구현은 `speckit-implement` 안에서 Superpowers 실행 스킬에 맡긴다.
 
-| 들어가는 방법 | 무엇이 | 예 | 검사 |
-|---|---|---|---|
-| `.specify/workflow.env`의 값 | 기계가 읽는 이름과 경로 | 기본 브랜치, 에이전트 목록, 운영 문서 경로, 원본 원격·mirror·URL, ledger 경로, 보호 경로 | 스크립트가 직접 읽고, 렌더링한 문서와 대조한다 |
-| `{{KEY}}` 자리표시 | 문서에 들어가는 위 값 | constitution의 기본 브랜치, 스킬의 ledger 경로 | 렌더링 도구가 채우고, 남으면 검사가 실패한다 |
-| `<!-- PROJECT: ... -->` 표지 | 사람이 판단해서 쓰는 문장 | 아키텍처 경계, 품질 게이트 명령, 기준선, 커밋 직후 검증 명령 | 남아 있으면 검사가 실패한다 |
-| `<!-- IF FORK -->` 구간 | 포크에서만 필요한 문단 | constitution 원칙 I의 원본 계보, 운영 문서의 동기화 절 | 렌더링 도구가 남기거나 지운다 |
-| `WORKFLOW_EXTRA_CHECKS` | 프로젝트 고유의 보호 장치 | 포매터 ignore에 `.specify/` 추가, 라이선스 훅 제외 | 검사가 파일 안의 문자열을 확인한다 |
+- `plan.md`는 기술 계획, `tasks.md`는 실행 순서·의존성·완료 상태의 정본이다.
+- 서브에이전트를 지원하고 위임이 허용되면 `subagent-driven-development`를 쓴다. 태스크마다 명세 준수와 코드 품질을 검토한다.
+- 서브에이전트가 없거나 순차 실행을 선택하면 `executing-plans`로 같은 태스크를 실행한다. 지원하지 않는 도구 호출을 흉내 내지 않는다.
+- 실행 스킬의 계획 형식과 spec-kit 태스크 형식이 다르면 원본 태스크 ID를 유지한 실행용 메모를 만든다. 별도의 계획이나 완료 상태를 관리하지 않는다.
+- 리뷰·검증을 마치고 converge에서 남은 요구사항이 없음을 확인한 뒤 `finishing-a-development-branch`를 실행한다.
 
-이 표준은 프로젝트의 기존 규칙을 덮어쓰지 않는다. 에이전트 문맥 파일(AGENTS.md 등)의 기존 지침은 그대로 두고 표준 블록만 더하며,
-프로젝트 고유 규칙은 constitution 원칙 II·III의 PROJECT 표지에 적는다.
+이 연결은 각 도구의 기본 동작이 아니다. 문맥 파일과 preset이 구현 규율을 읽게 하고, 에이전트가 실제 스킬을 로드해야 한다.
+규율은 자동으로 적용되지 않는다.
+
+## 무엇을 설치하나
+
+| 구성 | 저장 위치 | 역할 |
+|---|---|---|
+| specify CLI | 개발자 환경 | spec-kit 생성·통합·합성 명령을 실행한다 |
+| Superpowers 플러그인 | 에이전트별 환경 | 설계·구현·리뷰·마무리 스킬을 제공한다 |
+| spec-kit 통합 | `.claude/skills`, `.agents/skills`, `.cursor/skills` | 같은 워크플로를 Claude·Codex·Cursor에 연결한다 |
+| 프로젝트 규칙 | constitution, 문맥 파일, preset, 구현 규율 | 프로젝트의 원칙과 결합 절차를 전달한다 |
+| 검사·테스트·CI | `.specify/scripts`, CI 설정 | 합성 누락·파일 변경·규칙 누락을 검사한다 |
+| 선택: 원본 동기화 | 원본 정책, `speckit-sync`, ledger | 포크 원본의 변경을 평가·반영·추적한다 |
+
+## 프로젝트 값은 정해진 자리에 넣는다
+
+| 방식 | 입력 | 검사 |
+|---|---|---|
+| `.specify/workflow.env` | 브랜치, 도구 목록, 문맥 파일, 운영 문서, 원본 원격과 경로 | 스크립트가 읽고 생성한 문서와 대조한다 |
+| `{{KEY}}` | 설정값을 문서에 넣을 자리 | 렌더링 후 남으면 실패한다 |
+| `<!-- PROJECT: ... -->` | 아키텍처·품질 게이트·라이선스 등 대상 저장소에서 정할 내용 | 미작성 표지가 남으면 실패한다 |
+| `<!-- IF FORK -->` | 포크 전용 내용 | 포크 여부에 따라 남기거나 지운다 |
+| `WORKFLOW_EXTRA_CHECKS` | 대상 저장소에 필요한 추가 보호 검사 | 지정한 파일에 필요한 문자열이 있는지 확인한다 |
+
+프로젝트의 기존 지침은 보존한다. 표준은 기술 스택이나 기존 테스트 실패를 대신 정하지 않는다.
+처음 시작하는 프로젝트는 원칙과 검증 명령을 정하고, 기존 프로젝트는 저장소에서 확인한 값을 넣는다.
 
 ## 대상 저장소는 자립한다
 
-이 표준은 GitHub 저장소 `okrbest/spec-workflow`로 관리한다. 도입하는 사람은 저장소를 clone하고, 그 위치를 `SPEC_WORKFLOW`로 지정한다.
-
-```bash
-git clone https://github.com/okrbest/spec-workflow.git
-export SPEC_WORKFLOW="$PWD/spec-workflow"
-```
-
-도입이 끝난 대상 저장소는 이 표준 저장소에 의존하지 않는다. 대상 저장소의 preset, 문맥 파일, 검사는 표준 저장소를 가리키지 않는다.
-필요한 문서(운영 문서, 원본 정책)와 스크립트, 테스트, CI를 모두 대상 저장소 안에 복사하기 때문이다.
-다른 개발자는 표준 저장소 없이 대상 저장소만 받아도 같은 워크플로를 쓸 수 있어야 한다.
-표준 저장소가 필요한 때는 처음 도입할 때와, 새 판을 다시 적용할 때([08](08-upgrade.md#이-표준을-다시-적용한다))뿐이다.
-렌더링 도구(`tools/`)는 대상 저장소로 복사하지 않으므로 이때 함께 쓴다.
-
-## 왜 이렇게 정했나: 세 프로젝트에서 얻은 근거
-
-| 결정 | 근거가 된 사실 |
-|---|---|
-| implement 앞에 규율 지시를 합성한다 | okrbest에서 45개 과제 기능을 측정했더니, 실패 테스트 우선이 9쌍 중 4쌍에만 적용되었다. 원본 스킬의 "필요하면" 문구가 면제 조항으로 쓰였다 |
-| 다중 통합 합성을 스크립트로 고정한다 | eigent에서 spec-kit 1.4.5가 preset을 기본 통합에만 합성하는 것을 확인했다. 다른 통합을 일반 upgrade하면 합성이 사라지는데도 status는 ok였다 |
-| 구성 검사를 스크립트와 CI로 둔다 | 사람의 체크리스트로는 에이전트 세 벌의 차이가 잡히지 않았다(okrbest). 관리 파일 해시, 합성 표지, 무시 규칙을 기계로 확인한다 |
-| "자동"이라는 문장을 금지한다 | okrbest의 팀 가이드에 "자동으로 지켜지는 규율"이라는 문장이 있었고, 에이전트가 이를 근거로 스킬을 로드하지 않았다 |
-| 모든 반영을 선형으로 한다 | 원본 기록(`Upstream:`)은 squash로 합쳐지면 사라지고, merge commit은 이력을 읽기 어렵게 만든다. eigent에서 선형 병합을 원칙으로 정했다 |
-| 원본은 커밋별로 평가한다 | 갈라진 포크는 원본 커밋마다 포크 변경과의 충돌을 판단해야 한다. okrbest에서 시작했고 eigent에서 안전장치와 HEAD 기준 예측을 더했다 |
-| 충돌 예측은 HEAD 기준이다 | eigent의 대기 커밋 6개를 main 기준으로 예측하면 2개가 거짓 CONFLICT였다. 앞선 원본 커밋을 반영한 HEAD 기준으로는 6개 모두 실제와 일치했다 |
-| 기준선 명령을 둔다 | 원본 기록 없이 동기화해 온 포크나 스냅샷으로 시작한 포크는 원본 이력 전체가 미반영으로 보인다 |
+이 표준 저장소를 clone하거나 압축을 풀고 그 경로를 `SPEC_WORKFLOW`로 지정한다.
+도입할 때 필요한 규칙·스킬·스크립트·테스트를 대상 저장소 안으로 복사한다.
+도입 후에는 이 표준 저장소나 다른 프로젝트의 파일 없이 대상 저장소만 받아 같은 워크플로를 쓸 수 있어야 한다.
+개발자별 CLI·플러그인 설치는 별도로 필요하다. [00 환경 준비](00-prerequisites.md)부터 시작한다.

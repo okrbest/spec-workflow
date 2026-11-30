@@ -11,19 +11,21 @@
 | 번호 | 확인 | 실패 메시지의 예 |
 |---|---|---|
 | 1 | `WORKFLOW_AGENTS`의 통합이 모두 설치되고 기본 통합이 설정과 같다 | `codex: integration is not installed`, `default integration must be claude` |
-| 2 | 통합별 manifest의 판과 관리 파일 해시 | `codex: scaffold version mismatch`, `<경로>: managed file differs from manifest` |
+| 2 | 통합별 manifest의 판, 비어 있지 않은 파일 목록과 관리 파일 해시 | `codex: scaffold version mismatch`, `<경로>: managed file differs from manifest` |
 | 3 | preset과 agent-context가 모든 통합에 등록되었다 | `project-workflow preset is not registered for codex: speckit-plan` |
 | 4 | 핵심 스킬마다 합성 표지, preset 출처, constitution·운영 문서 경로 | `<경로>: missing the project composition marker` |
-| 5 | implement·converge 스킬이 구현 규율 문서와 규율 스킬 이름을 담는다 | `<경로>: missing .specify/implementation-discipline.md` |
+| 5 | implement·converge에 spec-kit 실행 연결과 격리·실행·TDD·리뷰·검증·마무리 스킬이 있다 | `<경로>: missing Spec Kit execution adapter`, `<경로>: missing using-git-worktrees` |
 | 6 | 스킬이 Git 추적 대상이다(무시 규칙에 걸리지 않는다) | `<경로>: ignored or git check failed` |
-| 7 | 구현 규율 문서와 과제 템플릿의 검증 과제 | `<경로>: missing 품질 게이트` |
-| 8 | 문맥 파일마다 운영 문서 경로, SPECKIT 표지, 핸드오프 표지, "자동으로 적용되지 않는다" | `AGENTS.md: missing the handoff rule` |
+| 7 | 구현 규율과 태스크 ID·코드 리뷰·품질 게이트·종단·SC 검증 | `<경로>: missing 품질 게이트` |
+| 8 | brainstorming·constitution·specify 핸드오프, Superpowers 실행 연결, 도구별 진입 파일 | `AGENTS.md: missing speckit-constitution`, `claude: configure CLAUDE.md ...` |
 | 9 | 규칙 문서에 금지 문구가 없다 | `<경로>: forbidden phrase "자동으로 적용된다"` |
 | 10 | agent-context가 관리하는 문맥 파일이 `WORKFLOW_CONTEXT_FILES`와 같다 | `agent-context: context files [...] do not match ...` |
 | 11 | 렌더링한 파일에 PROJECT 표지와 `{{자리표시}}`가 남지 않았다 | `<경로>: unfilled PROJECT marker` |
 | 12 | 임시 파일과 개인 설정이 무시된다 | `.claude/settings.local.json: local agent file is not ignored` |
 | 13 | 외부를 가리키는 심볼릭 링크와 개인 경로가 없다 | `<경로>: personal path found`, `<경로>: external symlink` |
 | 14 | `WORKFLOW_EXTRA_CHECKS`의 프로젝트 고유 검사 | `.prettierignore: missing .specify/` |
+| 15 | 표준 converge overlay가 있고 활성화됐으며 implement 뒤에 converge를 연결한다 | `project-converge.yml: missing ...`, `project-converge.yml: disabled` |
+| 16 | 모든 문맥 파일과 운영 문서의 요청 분류·재분류 규칙, 모든 핵심 스킬의 분류 연결 | `<경로>: missing the request routing rule`, `<경로>: missing 재분류:`, `<경로>: missing Request routing` |
 | 포크 | 정책 문서, 모든 에이전트의 `speckit-sync` 사본이 같다, 스킬·정책 안의 ledger 경로·원본 URL·mirror, 문맥 파일의 원본 정책 링크, preset plan·tasks 템플릿의 포크 문장 | `speckit-sync differs between agents`, `AGENTS.md: missing .specify/upstream-policy.md` |
 
 성공하면 `Workflow wiring OK: <통합 수> integrations × <스킬 수> skills (standalone|fork); ...`를 출력한다.
@@ -31,7 +33,7 @@
 
 ### "자동"이라는 말을 금지하는 이유
 
-okrbest의 팀 가이드에 "자동으로 지켜지는 규율"이라는 문장이 있었고, 에이전트는 이 문장을 근거로 TDD 스킬을 로드하지 않았다.
+설치만으로 실행 규율을 보장한다고 쓰면 에이전트가 실제 스킬 로드를 생략할 수 있다.
 문맥 파일에는 반대 문장("자동으로 적용되지 않는다")이 반드시 있어야 하고, 규칙 문서에는 금지 문구가 없어야 한다.
 
 ## 테스트
@@ -42,9 +44,16 @@ okrbest의 팀 가이드에 "자동으로 지켜지는 규율"이라는 문장�
 | `workflow-wiring.test.mjs` | 구성 검사가 깨진 구성을 실제로 잡는지(합성 표지 삭제, 금지 문구, 무시 규칙 등) | 구성이 끝난 대상 저장소 |
 | `upgrade-integrations.test.mjs` | 통합 업그레이드 순서, 실패·중단 시 기본 통합 복원 | 구성이 끝난 대상 저장소 |
 | `upstream-sync.test.mjs` | 미반영 계산, 원본 기록 형식, 안전장치, 기준선, 이름을 바꾼 브랜치·원격 | 포크 저장소, 이 표준 폴더 |
+| `tools/tests/adoption.test.mjs` | 실제 CLI로 세 통합을 설치·합성하고 독자·포크 × 기본 통합 3종을 검증한다 | 이 표준 폴더, specify CLI 1.4.5 필요 |
 
 `workflow-wiring`과 `upgrade-integrations` 테스트는 저장소를 임시 디렉터리에 복사해서 일부러 망가뜨린 뒤 검사를 실행한다.
-그래서 구성이 끝난 저장소 안에서만 의미가 있다.
+그래서 구성이 끝난 저장소 안에서 실행한다. `adoption.test.mjs`가 임시 대상 저장소를 만들어 두 테스트를 함께 실행한다.
+도입 테스트는 CLI status의 수정·누락 0개와 `specify workflow resolve speckit` 결과도 확인한다.
+구성 검사는 표준 overlay의 필수 필드를 확인한다. 다른 overlay가 단계를 다시 바꾸는지까지 판단하려면 CLI resolve 결과를 확인한다.
+
+구성 검사 통과는 에이전트가 대화에서 규율을 지켰다는 증거가 아니다. 각 도구의 새 세션에서 스킬 발견, 핸드오프,
+실패 테스트 우선, 완료 전 검증을 확인하고 실제 출력을 기록한다. [설치 후 동작 확인](11-smoke-test.md)에 범위를 구분했다.
+요청 분류 검사도 규칙의 배포·연결 여부만 확인한다. 요청의 의미를 올바르게 판단했는지는 각 앱의 분류 시나리오로 검증한다.
 
 ## CI
 

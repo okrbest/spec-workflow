@@ -46,8 +46,7 @@ bash .specify/scripts/bash/upgrade-integrations.sh
 ### 왜 이 순서인가
 
 spec-kit 1.4.5는 preset과 extension을 기본 통합에만 합성한다. 다른 통합을 일반 upgrade하면 그 통합의 스킬이 원본으로 돌아가서
-프로젝트 규칙과 구현 규율 지시가 사라진다. 그런데 `specify integration status`는 계속 ok를 보고한다. eigent에서 Codex 스킬만
-이렇게 바뀐 것을 구성 검사로 발견했다. 각 통합을 잠시 기본으로 만든 상태에서 올리면 합성이 유지된다.
+프로젝트 규칙과 구현 규율 지시가 사라진다. 그런데 `specify integration status`는 계속 ok를 보고할 수 있다. 따라서 합성 내용도 검사한다. 각 통합을 잠시 기본으로 만든 상태에서 올리면 합성이 유지된다.
 
 ## preset을 고친다
 
@@ -74,9 +73,11 @@ manifest와 달라진다. `--recompose`는 다른 통합을 올릴 때도 `--for
 Superpowers는 개발자 환경의 플러그인이라 저장소에 흔적이 없다. 올린 뒤 다음을 확인한다.
 
 - 스킬 이름이 바뀌지 않았는가. 구현 규율 문서와 preset은 `test-driven-development`, `verification-before-completion`,
-  `systematic-debugging`, `brainstorming`을 이름으로 부른다. 이름이 바뀌면 템플릿과 구성 검사의 `DISCIPLINE_SKILLS`를 고친다.
+  `systematic-debugging`, `brainstorming`, `using-git-worktrees`, `subagent-driven-development`, `executing-plans`,
+  `requesting-code-review`, `receiving-code-review`, `finishing-a-development-branch`를 이름으로 부른다. 이름이 바뀌면 템플릿과 구성 검사의 `DISCIPLINE_SKILLS`를 고친다.
 - `brainstorming`의 끝 동작이 바뀌었는가. 이 표준의 핸드오프 규칙은 "설계 승인 뒤 `writing-plans`로 넘어간다"는 동작을 덮어쓴다.
-  새 판이 다른 스킬로 넘어가면 핸드오프 블록의 금지 목록에 그 스킬을 더한다.
+  새 판에서도 constitution·specify로 이어지는지 확인한다. 실행 스킬은 spec-kit 산출물을 입력으로 쓰고,
+  마무리는 리뷰·검증·converge 뒤로 연결하는지 확인한다. 보조 스크립트의 태스크 형식도 점검한다.
 - 플러그인 캐시 경로를 파일에 저장하지 않았는가. 구성 검사가 `~/.claude/plugins/cache/` 같은 경로를 찾으면 실패한다.
 
 ## 이 표준을 다시 적용한다
