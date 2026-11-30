@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spec-workflow v1.3.0 — upstream sync module (enabled when WORKFLOW_FORK="true")
+# spec-workflow v1.4.0 — upstream sync module (enabled when WORKFLOW_FORK="true")
 # Per-commit upstream sync helper. See .specify/upstream-policy.md and the speckit-sync skill.
 # It refreshes the mirror, lists unprocessed upstream commits oldest first, prints evaluation
 # material and records exclude/spec/baseline decisions in the ledger. It never cherry-picks, resets
@@ -165,7 +165,7 @@ write_ledger() {
     echo "# $MIRROR 미반영 커밋 목록"
     echo
     echo "\`$target\`에 반영되지 않은 \`$MIRROR\`(원본 \`$REMOTE_REF\`) 커밋 목록이다(오래된 순)."
-    echo '`speckit-sync` 스킬이 이 목록을 갱신하고 소비한다. spec-workflow v1.3.0'
+    echo '`speckit-sync` 스킬이 이 목록을 갱신하고 소비한다. spec-workflow v1.4.0'
     echo
     echo "- 원본 최신 커밋: \`${tip:0:8}\` $(commit_link "$tip") ($tip_date)"
     echo "- 기준: \`git log $ref..$MIRROR\`에서 처리 기록(커밋 본문의 원본 기록, 아래 부록과 기준선)을 뺀 목록$note"

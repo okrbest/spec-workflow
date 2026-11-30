@@ -1,4 +1,4 @@
-<!-- spec-workflow v1.3.0: handoff -->
+<!-- spec-workflow v1.4.0: handoff -->
 ## spec-kit + Superpowers 워크플로
 
 요청을 받으면 [운영 문서]({{WORKFLOW_DOC}})의 분류 절차를 읽고 적용한다. 변경 작업에는 [constitution](.specify/memory/constitution.md)도 확인한다.
@@ -11,7 +11,7 @@ spec-kit 스킬은 {{WORKFLOW_SKILL_DIRS}}에 있다. Superpowers 규율은 자�
 
 ### 요청을 먼저 분류한다
 
-<!-- spec-workflow v1.3.0: routing -->
+<!-- spec-workflow v1.4.0: routing -->
 의도 → 관련 지침·기존 산출물·작업 상태 → 영향 범위 순으로 확인한다. 아래를 위에서부터 적용한다.
 
 1. **조회·설명·검토**: 읽고 답한다. 수정하거나 브랜치·worktree·spec을 새로 만들지 않는다.

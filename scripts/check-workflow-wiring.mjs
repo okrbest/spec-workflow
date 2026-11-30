@@ -1,4 +1,4 @@
-// spec-workflow v1.3.0
+// spec-workflow v1.4.0
 // Checks that the spec-kit + Superpowers workflow is wired for every configured agent and stays portable.
 // Dependency-free so CI and fresh checkouts can run it without the specify CLI. Values come from .specify/workflow.env.
 import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync } from 'node:fs';

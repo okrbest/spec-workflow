@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// spec-workflow v1.3.0
+// spec-workflow v1.4.0
 // Renders spec-workflow templates into a target repository at adoption time.
 //
 //   node tools/render.mjs --env <target>/.specify/workflow.env <template> <destination> [<template> <destination> ...]

@@ -90,4 +90,4 @@ Superpowers 규율은 자동으로 적용되지 않는다. 설치되지 않은 �
 
 **Version**: 1.0.0 | **Ratified**: <!-- PROJECT: 도입일 YYYY-MM-DD --> | **Last Amended**: <!-- PROJECT: 도입일 YYYY-MM-DD -->
 
-<!-- spec-workflow v1.3.0 -->
+<!-- spec-workflow v1.4.0 -->

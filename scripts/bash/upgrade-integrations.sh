@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spec-workflow v1.3.0
+# spec-workflow v1.4.0
 # Spec Kit 1.4.5 composes presets and extensions only into the default integration, and a plain
 # `specify integration upgrade <other agent>` silently drops the project composition from that agent.
 # Upgrade every other agent while it is temporarily the default, then restore the default agent and

@@ -1,4 +1,4 @@
-# spec-workflow v1.3.0
+# spec-workflow v1.4.0
 id: project-converge
 extends: speckit
 edits:
