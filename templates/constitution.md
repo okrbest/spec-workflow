@@ -4,7 +4,7 @@
 
 ### I. 작업 브랜치에서 일하고 선형으로 반영한다
 
-`{{WORKFLOW_MAIN_BRANCH}}` 브랜치는 공표 기준이다. 첫 편집 전에 작업 브랜치를 만든다. 기능은 `NNN-기능`, 작은 수정은 `fix/`·`chore/` 브랜치를 쓴다.
+`{{WORKFLOW_MAIN_BRANCH}}` 브랜치는 공표 기준이다. 첫 편집 전에 작업 브랜치를 준비하거나 기존 작업 브랜치를 확인한다. 기능은 `NNN-기능`, 작은 수정은 `fix/`·`chore/` 브랜치를 쓴다.
 `{{WORKFLOW_MAIN_BRANCH}}`에는 모든 작업 브랜치를 선형으로만 반영한다. 방법은 로컬 `git merge --ff-only` 또는 rebase merge PR이다.
 merge commit은 선형 이력을 깨뜨리고, squash는 커밋별 기록을 합치므로 둘 다 쓰지 않는다.
 `{{WORKFLOW_MAIN_BRANCH}}` 브랜치가 앞서 있으면 작업 브랜치를 그 위로 rebase한 뒤 반영한다. 이미 push한 작업 브랜치를 rebase했다면
@@ -45,12 +45,19 @@ cherry-pick·adapt·exclude·spec·건너뜀 중 하나로 처리한다. 커밋�
 
 ### V. spec-kit과 Superpowers의 역할을 나눈다
 
+요청마다 운영 문서의 분류 기준을 적용한다. 아래 전체 흐름은 새 기능·설계 변경과 해당 기능의 구현 재개에 적용한다.
+단순 수정과 국소 버그 수정은 운영 문서·구현 규율에 정한 단축 절차를 따른다. 영향이 커지면 재분류한다.
+
 spec-kit 산출물은 `specs/<feature>/`에 모은다. 구현 계획을 중복해서 작성하지 않는다.
+설계는 brainstorming으로 시작하고 원칙을 수립·확인한 뒤 specify·plan·tasks로 구체화한다. clarify·analyze는 필요한 경우 보완한다.
 spec-kit 스킬의 진입점은 {{WORKFLOW_SKILL_DIRS}}이며, 모두 같은 정본을 합성한다.
 공식 스킬을 직접 편집하지 않고 `{{WORKFLOW_PRESET_ID}}` preset으로 규율을 합성한다. 합성과 업그레이드는
 `.specify/scripts/bash/upgrade-integrations.sh`로 모든 통합에 함께 적용한다.
 implement 뒤에는 converge로 명세와 구현의 차이를 확인한다. 완료 체크 표시만으로 통과를 추정하지 않는다.
 speckit-implement는 `.specify/implementation-discipline.md`를 읽고 해당 Superpowers 스킬을 명시적으로 로드한다.
+코드 수정 전에 using-git-worktrees로 작업 격리를 준비·확인한다. tasks.md를 입력으로 subagent-driven-development 또는 executing-plans를 실행한다.
+TDD, requesting-code-review·receiving-code-review, verification-before-completion을 거쳐 구현을 검증한다.
+finishing-a-development-branch는 검증과 converge 뒤에 실행하고 이 문서의 선형 반영·사용자 작업 보존 규칙을 따른다.
 Superpowers 규율은 자동으로 적용되지 않는다. 설치되지 않은 도구는 실제로 실행한 동등 절차와 구분해서 기록한다.
 사용자가 승인한 범위는 반복해서 승인받지 않는다. 외부 게시·PR 병합·배포는 현재 요청의 권한 범위에서 판단한다.
 
@@ -83,4 +90,4 @@ Superpowers 규율은 자동으로 적용되지 않는다. 설치되지 않은 �
 
 **Version**: 1.0.0 | **Ratified**: <!-- PROJECT: 도입일 YYYY-MM-DD --> | **Last Amended**: <!-- PROJECT: 도입일 YYYY-MM-DD -->
 
-<!-- spec-workflow v1.0.0 -->
+<!-- spec-workflow v1.3.0 -->

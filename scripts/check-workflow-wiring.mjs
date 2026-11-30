@@ -1,4 +1,4 @@
-// spec-workflow v1.0.0
+// spec-workflow v1.3.0
 // Checks that the spec-kit + Superpowers workflow is wired for every configured agent and stays portable.
 // Dependency-free so CI and fresh checkouts can run it without the specify CLI. Values come from .specify/workflow.env.
 import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync } from 'node:fs';
@@ -46,10 +46,17 @@ const listMd = dir => (exists(dir) ? readdirSync(resolve(root, dir)).filter(n =>
 
 const COMPOSED = /<!-- spec-workflow v\d+\.\d+\.\d+: project -->/;
 const HANDOFF = /<!-- spec-workflow v\d+\.\d+\.\d+: handoff -->/;
+const ROUTING = /<!-- spec-workflow v\d+\.\d+\.\d+: routing -->/;
+const ROUTING_CHECKS = ['요청을 먼저 분류한다', '조회·설명·검토', '원본 동기화', '원칙 변경',
+  '기존 작업 재개', '단순 수정', '국소 버그 수정', '전체 결합 흐름', '분류:', '재분류:', 'API·데이터·권한·호환성'];
 const NOT_AUTOMATIC = '자동으로 적용되지 않는다';
 const FORBIDDEN = ['자동으로 지켜지는', '자동으로 적용된다', '자동 적용된다'];
-const DISCIPLINE_SKILLS = ['test-driven-development', 'verification-before-completion', 'systematic-debugging'];
-const TASK_CHECKS = ['품질 게이트', '종단 검증', 'SC 검증'];
+const DISCIPLINE_SKILLS = [
+  'using-git-worktrees', 'subagent-driven-development', 'executing-plans',
+  'test-driven-development', 'systematic-debugging', 'requesting-code-review',
+  'receiving-code-review', 'verification-before-completion', 'finishing-a-development-branch',
+];
+const TASK_CHECKS = ['품질 게이트', '종단 검증', 'SC 검증', '코드 리뷰', '태스크 ID'];
 const coreSkills = ['specify', 'plan', 'tasks', 'implement', 'clarify', 'analyze', 'checklist', 'constitution', 'converge'];
 const skills = [...coreSkills, 'agent-context-update', ...(fork ? ['sync'] : [])];
 
@@ -64,6 +71,7 @@ if (integration.default_integration !== env.WORKFLOW_DEFAULT_AGENT) {
 for (const name of ['speckit', ...agents]) {
   const manifest = readJson(`.specify/integrations/${name}.manifest.json`);
   if (manifest.version !== integration.version) errors.push(`${name}: scaffold version mismatch`);
+  if (!manifest.files || Object.keys(manifest.files).length === 0) errors.push(`${name}: manifest has no managed files`);
   for (const [path, hash] of Object.entries(manifest.files ?? {})) {
     if (isAbsolute(path) || path.split('/').includes('..')) {
       errors.push(`${name}: invalid manifest path`);
@@ -72,6 +80,18 @@ for (const name of ['speckit', ...agents]) {
     if (!exists(path) || sha256(path) !== hash) errors.push(`${path}: managed file differs from manifest`);
   }
 }
+
+// The standard's overlay is deliberately a small, fixed YAML contract. Full workflow resolution
+// (including competing overlays) is checked by the real-CLI adoption test and during upgrades.
+const overlay = '.specify/workflows/overlays/speckit/project-converge.yml';
+for (const [pattern, label] of [
+  [/^id:\s*project-converge\s*$/m, 'project-converge id'],
+  [/^extends:\s*speckit\s*$/m, 'speckit parent'],
+  [/^- insert_after:\s*implement\s*$/m, 'insert_after implement'],
+  [/^\s+id:\s*converge\s*$/m, 'converge step'],
+  [/^\s+command:\s*speckit\.converge\s*$/m, 'speckit.converge command'],
+]) requirePattern(overlay, pattern, label);
+if (exists(overlay) && /^enabled:\s*false\s*(?:#.*)?$/m.test(read(overlay))) errors.push(`${overlay}: disabled`);
 
 // 3. Spec Kit 1.4.5 composes presets and extensions only into the default integration unless re-upgraded.
 const preset = readJson('.specify/presets/.registry').presets?.[env.WORKFLOW_PRESET_ID];
@@ -94,12 +114,13 @@ for (const agent of agents) {
     for (const text of ['name:', 'description:']) requireText(path, text);
     if (coreSkills.includes(skill)) {
       requirePattern(path, COMPOSED, 'the project composition marker');
-      for (const text of [`preset:${env.WORKFLOW_PRESET_ID}`, '.specify/memory/constitution.md', doc]) requireText(path, text);
+      for (const text of [`preset:${env.WORKFLOW_PRESET_ID}`, '.specify/memory/constitution.md', doc, 'Request routing']) requireText(path, text);
     }
     if (ignoreStatus(path) !== 1) errors.push(`${path}: ignored or git check failed`);
   }
-  for (const skill of ['implement', 'converge']) requireText(`${dir}/speckit-${skill}/SKILL.md`, '.specify/implementation-discipline.md');
-  for (const text of DISCIPLINE_SKILLS) requireText(`${dir}/speckit-implement/SKILL.md`, text);
+  for (const skill of ['implement', 'converge']) {
+    for (const text of ['.specify/implementation-discipline.md', 'Spec Kit execution adapter', ...DISCIPLINE_SKILLS]) requireText(`${dir}/speckit-${skill}/SKILL.md`, text);
+  }
   if (fork) {
     for (const text of ['.specify/upstream-policy.md', env.UPSTREAM_LEDGER, env.UPSTREAM_COMMIT_URL]) {
       requireText(`${dir}/speckit-sync/SKILL.md`, text);
@@ -120,11 +141,33 @@ if (fork) {
 // 7-10. Project rules: discipline, tasks gates, context files, forbidden phrases, agent-context files.
 for (const text of DISCIPLINE_SKILLS) requireText('.specify/implementation-discipline.md', text);
 for (const text of TASK_CHECKS) requireText(`${presetDir}/templates/tasks.md`, text);
+// Check that every entry point carries the routing contract. Actual decisions require session smoke tests.
+for (const file of [...contexts, doc]) {
+  requirePattern(file, ROUTING, 'the request routing rule');
+  for (const text of ROUTING_CHECKS) requireText(file, text);
+}
 for (const file of contexts) {
   for (const text of [doc, '<!-- SPECKIT START -->', NOT_AUTOMATIC]) requireText(file, text);
   requirePattern(file, HANDOFF, 'the handoff rule');
+  for (const text of ['brainstorming', 'speckit-constitution', 'speckit-specify', 'writing-plans', ...DISCIPLINE_SKILLS]) requireText(file, text);
 }
 const ruleFiles = [...contexts, doc, '.specify/memory/constitution.md', '.specify/implementation-discipline.md'];
+// An AGENTS.md fallback depends on the Claude version, settings, and parent CLAUDE.md files.
+// Require a portable entry point instead of assuming that fallback is active everywhere.
+if (agents.includes('claude')) {
+  const entries = ['CLAUDE.md', '.claude/CLAUDE.md'];
+  const wired = entries.some(path => exists(path) && (contexts.includes(path) || contexts.some(context => {
+    const imported = relative(dirname(path), context).replaceAll('\\', '/');
+    return read(path).split('\n').some(line => line.trim() === `@${imported}`);
+  })));
+  if (!wired) errors.push('claude: configure CLAUDE.md or .claude/CLAUDE.md as a context file, or import a configured context with @path');
+  ruleFiles.push(...entries.filter(exists));
+}
+if (agents.includes('codex') && !contexts.includes('AGENTS.md')) errors.push('codex: WORKFLOW_CONTEXT_FILES must include AGENTS.md');
+if (agents.includes('cursor-agent') && !contexts.includes('AGENTS.md') && !contexts.some(path =>
+  path.startsWith('.cursor/rules/') && path.endsWith('.mdc') && exists(path) && /^alwaysApply:\s*true\s*$/m.test(read(path)))) {
+  errors.push('cursor-agent: configure AGENTS.md or an alwaysApply Cursor rule');
+}
 if (fork) ruleFiles.push('.specify/upstream-policy.md', ...agents.map(agent => `${skillDirOf(agent)}/speckit-sync/SKILL.md`));
 for (const path of ruleFiles.filter(exists)) {
   for (const phrase of FORBIDDEN) if (read(path).includes(phrase)) errors.push(`${path}: forbidden phrase "${phrase}"`);
@@ -182,7 +225,7 @@ function scan(path) {
   }
 }
 const skillDirs = agents.flatMap(agent => skills.map(skill => `${skillDirOf(agent)}/speckit-${skill}`));
-for (const path of new Set(['.specify', 'specs', doc, ...contexts, ...skillDirs])) scan(path);
+for (const path of new Set(['.specify', 'specs', ...ruleFiles, ...skillDirs])) scan(path);
 
 if (errors.length) {
   console.error(errors.join('\n'));

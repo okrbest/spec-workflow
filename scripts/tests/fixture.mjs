@@ -1,4 +1,4 @@
-// spec-workflow v1.0.0
+// spec-workflow v1.3.0
 import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -14,7 +14,7 @@ export const env = readWorkflowEnv(repoRoot);
 export function copyWiredCheckout(t, prefix) {
   const dir = mkdtempSync(join(tmpdir(), `${prefix} `));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const files = ['.specify', '.gitignore', env.WORKFLOW_DOC, ...contextFilesOf(env), ...extraChecksOf(env).map(c => c.path)];
+  const files = ['.specify', '.gitignore', 'CLAUDE.md', '.claude/CLAUDE.md', env.WORKFLOW_DOC, ...contextFilesOf(env), ...extraChecksOf(env).map(c => c.path)];
   for (const path of new Set(files)) {
     if (!existsSync(join(repoRoot, path))) continue;
     mkdirSync(dirname(join(dir, path)), { recursive: true });

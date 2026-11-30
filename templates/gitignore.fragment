@@ -1,5 +1,5 @@
 
-# spec-workflow v1.0.0: local state and scratch, never portable project instructions
+# spec-workflow v1.3.0: local state and scratch, never portable project instructions
 /.specify/feature.json
 /.worktrees/
 /.superpowers/

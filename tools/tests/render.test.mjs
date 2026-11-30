@@ -1,4 +1,4 @@
-// spec-workflow v1.0.0
+// spec-workflow v1.3.0
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
