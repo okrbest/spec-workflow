@@ -2,6 +2,10 @@
 
 요청을 먼저 분류하고 해당 절차로 진행한다. 새 기능과 설계 변경에는 아래 결합 순서를 적용한다. 명세·계획·태스크는 spec-kit이 관리하고 구현은 Superpowers 절차로 실행한다.
 
+UI 작업에는 [13 UI 디자인 스킬 결합](13-ui-design-workflow.md)을 함께 적용할 수 있다.
+`ui-ux-pro-max`는 필요한 UX 근거를 찾고, `frontend-design`은 시각적 설계와 구현을 돕는다.
+`web-design-guidelines`는 구현 후 코드 리뷰에 사용한다. 기존 요청 분류·단계 전환·검증 절차를 유지한다.
+
 ## 요청을 먼저 분류한다
 
 <!-- spec-workflow v1.4.0: routing -->

@@ -53,6 +53,7 @@ spec-workflow/
 | [10 기존 프로젝트 적용](docs/10-adopt-existing.md) | 기존 spec-kit·코드·규칙을 보존하며 표준을 적용한다 |
 | [11 설치 후 동작 확인](docs/11-smoke-test.md) | 세 앱에서 실제 스킬 실행과 연결을 확인한다 |
 | [12 에이전트별 설치와 상태 확인](docs/12-agent-setup.md) | 앱마다 spec-kit·Superpowers가 적용됐는지 확인하고 빠진 것을 설치한다 |
+| [13 UI 디자인 스킬 결합](docs/13-ui-design-workflow.md) | 프론트엔드 작업에서 디자인·UX 검색·코드 리뷰를 기존 단계에 연결한다 |
 
 ## 빠른 시작
 
