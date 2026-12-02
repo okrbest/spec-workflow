@@ -123,6 +123,9 @@ cp "$S/tests/fixture.mjs" "$S/tests/workflow-env.test.mjs" "$S/tests/workflow-wi
 chmod +x .specify/scripts/bash/upgrade-integrations.sh
 ```
 
+UI 디자인 스킬을 함께 쓰는 저장소는 `check-ui-skills.mjs`와 `tests/ui-skills.test.mjs`도 복사한다.
+복사 명령과 문맥 파일에 넣을 규칙은 [13 UI 디자인 스킬 결합](13-ui-design-workflow.md#프로젝트-지침에-연결한다)에 있다.
+
 포크 프로젝트는 [04의 3절](04-adopt-fork.md#3-도구와-규칙-문서를-넣는다)에서 동기화 도구와 그 테스트를 더 복사한다.
 
 ## 6. 규칙 문서를 렌더링한다

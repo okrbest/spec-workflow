@@ -29,11 +29,74 @@ npx skills add vercel-labs/agent-skills --skill web-design-guidelines
 npx skills add nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max
 ```
 
-팀이 같은 판을 써야 한다면 프로젝트 범위를 선택하고, 설치 결과의 스킬 파일·참조 자료·검색 스크립트와 락 파일을 검토해 함께 관리한다.
-개인 범위로 설치했다면 각 개발자가 같은 원본과 판을 준비한다. 원본 저장소, 커밋 또는 배포 판, 설치 경로를 기록한다.
-한 에이전트의 설치 결과를 다른 에이전트에서도 읽을 수 있다고 가정하지 않는다. 설치 옵션은 [Skills CLI 공식 문서](https://github.com/vercel-labs/skills)를 따른다.
+질문 없이 설치하려면 범위와 에이전트를 옵션으로 지정한다. 아래는 Skills CLI 1.9.1에서 확인한 형태다.
 
-새 세션에서 아래처럼 확인한다. 스킬 경로는 설치 방식마다 다르므로 `.agents/skills`라고 미리 단정하지 않는다.
+```bash
+# 개인 범위: -g를 붙인다. 홈 디렉터리에 설치하고 저장소에는 파일을 만들지 않는다.
+npx skills add anthropics/skills --skill frontend-design -g -a claude-code codex cursor -y
+
+# 프로젝트 범위: -g를 뺀다. 저장소에 스킬 파일과 skills-lock.json을 만든다.
+npx skills add nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max -a claude-code codex cursor -y
+```
+
+| 범위 | 설치 결과 |
+|---|---|
+| 개인(`-g`) | `~/.agents/skills/<스킬>`에 원본을 두고(Codex·Cursor가 읽는다) `~/.claude/skills/<스킬>`에 심볼릭 링크를 만든다 |
+| 프로젝트 | `.agents/skills/<스킬>`에 원본을 두고 `.claude/skills/<스킬>`에 심볼릭 링크를 만든다. `skills-lock.json`에 원본 저장소와 커밋을 기록한다 |
+
+심볼릭 링크를 커밋하기 어려운 환경에서는 `--copy`로 에이전트마다 파일을 복사한다.
+설치한 스킬은 새 세션부터 읽힌다. 설치 옵션은 [Skills CLI 공식 문서](https://github.com/vercel-labs/skills)를 따른다.
+
+### 설치 범위를 정한다
+
+팀이 같은 판을 써야 한다면 프로젝트 범위를 선택하고, 설치 결과의 스킬 파일·참조 자료·검색 스크립트와 락 파일을 검토해 함께 관리한다.
+개인 범위로 설치했다면 각 개발자가 같은 원본과 판을 준비한다. 원본 저장소, 커밋 또는 배포 판, 설치 경로를 운영 문서에 기록한다.
+한 에이전트의 설치 결과를 다른 에이전트에서도 읽을 수 있다고 가정하지 않는다.
+
+| 스킬의 성격 | 권장 범위 | 이유 |
+|---|---|---|
+| 검색 스크립트와 데이터를 가진 스킬(`ui-ux-pro-max`) | 프로젝트 | 판이 다르면 같은 질의의 결과가 달라진다. 설계 근거를 다시 확인하려면 팀이 같은 데이터를 써야 한다 |
+| 지침만 있는 스킬(`frontend-design`, `web-design-guidelines`) | 개인 또는 프로젝트 | 파일이 적고 판 차이의 영향이 작다. 개인 범위로 두면 각자 설치해야 하므로 아래 상태 확인과 에이전트 안내를 함께 쓴다 |
+
+`ui-ux-pro-max`는 전용 CLI로도 설치한다(`npm install -g ui-ux-pro-max-cli`, 명령은 `uipro`). 2.15.0에서 확인한 차이는 다음과 같다.
+
+- `uipro init --ai claude`, `--ai cursor`, `--ai codex`가 에이전트마다 별도 사본을 만든다. 락 파일은 만들지 않는다.
+- `design`·`brand`·`ui-styling` 등 동반 스킬 6개를 함께 설치한다. `--global`을 붙이면 홈 디렉터리에도 같은 7개를 설치한다.
+- `SKILL.md`에 설치 위치의 스크립트 경로를 적는다. 프로젝트 사본은 `.claude/skills/…`, 개인 사본은 `~/.claude/skills/…`다.
+- 갱신할 때는 설치한 에이전트마다 `uipro update --ai <이름>`을 실행해 사본을 같은 판으로 맞춘다.
+- 예전 패키지 `uipro-cli`는 갱신되지 않으므로 쓰지 않는다. 한 저장소에서 Skills CLI와 `uipro`를 섞어 설치하지 않는다.
+
+### 상태를 한 번에 확인한다
+
+`check-ui-skills.mjs`는 앱마다 세 스킬을 찾고, 개인 사본과 프로젝트 사본의 판이 같은지 비교한다. 아무것도 고치지 않는다.
+
+```bash
+node .specify/scripts/check-ui-skills.mjs            # 스크립트를 복사한 저장소
+node "$SPEC_WORKFLOW/scripts/check-ui-skills.mjs"    # 복사하기 전: 대상 저장소에서 표준의 사본을 실행한다
+```
+
+```text
+python3       cli                    ok       Python 3.12.0
+claude        frontend-design        ok       personal ~/.claude/skills/frontend-design
+claude        web-design-guidelines  missing  not found in .claude/skills, ~/.claude/skills; npx skills add vercel-labs/agent-skills --skill web-design-guidelines -a claude-code -y (add -g to install it for yourself only)
+claude        ui-ux-pro-max          differs  personal ~/.claude/skills/ui-ux-pro-max differs from project .claude/skills/ui-ux-pro-max; the app may load the personal copy: bring it to the project version or remove it
+claude        same-name              ok       6 personal copies match
+```
+
+| 상태 | 뜻 | 할 일 |
+|---|---|---|
+| `ok` | 프로젝트나 개인 홈에서 스킬을 찾았다. 둘 다 있으면 같은 판이다 | 새 세션 확인으로 넘어간다 |
+| `missing` | 어디에도 없다. `ui-ux-pro-max`는 `scripts/search.py`나 `data/`가 없어도 해당한다. 종료 코드가 1이다 | 설명의 명령으로 설치한다 |
+| `differs` | 개인 사본과 프로젝트 사본의 판이 다르다. 종료 코드가 1이다 | 아래 "개인 사본과 프로젝트 사본이 겹칠 때"를 따른다 |
+
+| 항목 | 기준 |
+|---|---|
+| 스킬 이름 | 에이전트의 프로젝트 스킬 디렉터리와 개인 홈의 스킬 디렉터리에서 `SKILL.md`를 찾는다 |
+| `same-name` | 세 스킬 외에 프로젝트에 있는 스킬 중 개인 홈에 같은 이름의 사본이 있으면 판을 비교한다. 설치 도구가 함께 넣은 동반 스킬이 여기에 해당한다 |
+| `python3 cli` | `ui-ux-pro-max`의 검색 스크립트를 실행할 Python 3이 있는지 본다 |
+
+쓰지 않는 앱은 `--agents claude,codex`처럼 뺀다. 이 검사는 알려진 경로만 읽으므로 플러그인 형태로 설치한 스킬은 찾지 못한다.
+스킬이 실제로 읽히는지는 새 세션에서 확인한다. 스킬 경로는 설치 방식마다 다르므로 `.agents/skills`라고 미리 단정하지 않는다.
 
 ```text
 파일을 수정하거나 스크립트를 실행하지 말고 frontend-design, ui-ux-pro-max,
@@ -47,8 +110,27 @@ web-design-guidelines의 발견 여부와 실제 경로를 알려 줘.
 2026-12-02에 확인한 Vercel 판은 동봉한 `references/command.md`를 사용하며, 리뷰마다 네트워크에서 규칙을 받지 않는다.
 업데이트 뒤에는 지침·참조 자료의 변경을 함께 확인한다.
 
-`check-agent-setup.mjs`와 `check-workflow-wiring.mjs`는 이 세 선택 스킬의 설치·실행을 검사하지 않는다.
-기본 검사 통과와 위의 실제 로드 확인을 구분해서 기록한다. 설치만으로 스킬이 자동 적용되지 않는다.
+`check-agent-setup.mjs`와 `check-workflow-wiring.mjs`는 이 세 선택 스킬을 검사하지 않는다. 세 스킬은 `check-ui-skills.mjs`가 본다.
+검사 통과와 위의 실제 로드 확인을 구분해서 기록한다. 설치만으로 스킬이 자동 적용되지 않는다.
+
+### 개인 사본과 프로젝트 사본이 겹칠 때
+
+같은 이름의 스킬이 개인 홈과 프로젝트에 모두 있으면 앱이 개인 사본을 먼저 읽을 수 있다.
+Claude Code는 개인 사본을 프로젝트 사본보다 우선한다([Claude Code 스킬 문서](https://code.claude.com/docs/en/skills), 2026-12-02에 실제 호출로 확인).
+Codex와 Cursor의 우선순위는 확인하지 않았다. 판이 같으면 문제가 없다.
+프로젝트 사본만 갱신되면 그 개발자는 예전 지침과 데이터로 작업하고, 스킬 목록만 봐서는 이 차이를 알 수 없다.
+
+- 스킬에 딸린 스크립트는 프로젝트 사본의 경로로 실행한다. 읽힌 `SKILL.md`가 홈 디렉터리 경로를 안내해도 같다.
+  이 규칙은 데이터의 판만 맞춘다. `SKILL.md` 본문과 동반 스킬은 여전히 개인 사본이 읽힌다.
+- `differs`가 나오면 개인 사본을 프로젝트 판으로 맞추거나 지운다. 다른 프로젝트에서 쓰지 않는 사본은 지우는 편이 단순하다.
+
+  | 설치한 도구 | 맞춘다 | 지운다 |
+  |---|---|---|
+  | Skills CLI | `npx skills update <스킬> -g` | `npx skills remove <스킬> -g` |
+  | `uipro` | `npm install -g ui-ux-pro-max-cli@latest && uipro update --ai <이름> --global` | `uipro uninstall --ai <이름> --global` |
+
+- 맞춘 뒤에도 `differs`이면 프로젝트 사본이 뒤처진 것이다. 프로젝트 사본을 관리하는 사람에게 알린다.
+- 프로젝트 사본을 갱신하는 사람은 모든 에이전트의 사본을 같은 판으로 갱신한다. 변경 안내에 "개인 홈에 사본이 있으면 `check-ui-skills.mjs`를 다시 실행한다"를 적는다.
 
 ## 작업 범위에 맞춰 고른다
 
@@ -107,6 +189,7 @@ brainstorming에서 방향을 이미 정했다면 plan에서 같은 대안을 �
 구현 방식이 필요하면 실제 프레임워크에 맞는 `--stack`을 고른다. `--stack react`는 예시이며 기존 프로젝트의 스택을 우선한다.
 
 아래 명령은 Python 환경을 uv로 관리하는 프로젝트의 예시다. 설치된 스킬 경로를 `UI_SKILL_DIR`에 넣는다.
+프로젝트 범위로 설치했다면 프로젝트 사본의 경로를 넣는다. 개인 홈에 같은 이름의 사본이 있어도 같다.
 검색 스크립트는 표준 라이브러리만 사용하므로 별도 패키지나 환경 관리자를 추가하지 않는다.
 
 ```bash
@@ -146,8 +229,19 @@ uv run --no-project "$UI_SKILL_DIR/scripts/search.py" "form error focus" --stack
 
 ## 프로젝트 지침에 연결한다
 
-이 가이드를 읽었다고 기존 도입 프로젝트에 규칙이 배포되지는 않는다.
-채택할 때는 프로젝트 운영 문서에 적용 범위를 적고, 아래 블록을 `AGENTS.md`의 프로젝트 소유 영역에 추가한다.
+이 가이드를 읽었다고 기존 도입 프로젝트에 규칙이 배포되지는 않는다. 채택할 때는 다음을 한다.
+
+1. 상태 확인 스크립트와 테스트를 복사한다. `lib/workflow-env.mjs`는 도입할 때 이미 복사한 파일을 쓴다.
+
+   ```bash
+   cp "$SPEC_WORKFLOW/scripts/check-ui-skills.mjs" .specify/scripts/
+   cp "$SPEC_WORKFLOW/scripts/tests/ui-skills.test.mjs" .specify/scripts/tests/
+   node .specify/scripts/tests/ui-skills.test.mjs
+   ```
+
+2. 프로젝트 운영 문서에 적용 범위, 스킬별 설치 범위와 기준 판, 기존 디자인 자산의 경로를 적는다.
+3. 아래 블록을 `AGENTS.md`의 프로젝트 소유 영역에 추가한다. 스킬 경로와 설치 명령은 프로젝트가 정한 범위에 맞춰 적는다.
+
 Claude는 `CLAUDE.md`의 import, Cursor는 사용하는 문맥 진입점에서 같은 규칙을 읽는지 확인한다.
 표준이 렌더링한 관리 블록과 생성된 `speckit-*` 스킬은 직접 고치지 않는다.
 필수 게이트로 승격하려면 constitution과 preset 원본에 반영하고 기존 재합성·검증 절차를 따른다.
@@ -163,6 +257,11 @@ Claude는 `CLAUDE.md`의 import, Cursor는 사용하는 문맥 진입점에서 �
   브라우저 확인과 동작 테스트 결과를 별도로 기록한다.
 - 세 스킬은 자동 적용되지 않는다. 사용한 스킬·설계 경로·검토 범위·실행 결과·미검증 항목을 남긴다.
   없는 스킬은 동등한 검토를 수행하고 대체한 사실을 밝힌다. 확인하지 않은 항목은 통과로 표시하지 않는다.
+- UI 작업을 시작할 때 `node .specify/scripts/check-ui-skills.mjs`를 실행하고 자신의 스킬 목록에서도 세 스킬을 확인한다.
+  `missing`이나 `differs`가 있으면 작업을 이어가기 전에 항목과 명령을 사용자에게 알리고 실행할지 묻는다. 한 세션에 한 번만 묻는다.
+  홈 디렉터리를 바꾸는 명령은 동의 없이 실행하지 않는다. 설치·갱신한 스킬은 새 세션부터 읽힌다고 안내한다.
+  사용자가 하지 않기로 하면 그대로 진행하고, 대체한 검토나 판이 다른 채로 진행한 사실을 결과에 적는다.
+- 스킬에 딸린 스크립트는 프로젝트 사본의 경로로 실행한다. 읽힌 SKILL.md가 홈 디렉터리 경로를 안내해도 같다.
 ```
 
 Codex에서는 각 단계에 맞춰 다음처럼 요청할 수 있다. Claude·Cursor에서는 설치된 목록의 스킬 호출 표기를 사용한다.
@@ -192,4 +291,5 @@ file:line 발견 사항과 기존 문제·새 문제를 구분해 줘. 코드는
 - [Skills CLI](https://github.com/vercel-labs/skills)
 
 스킬을 업데이트하면 `SKILL.md`, 참조 파일, 검색 옵션의 diff를 확인하고 새 세션에서 다시 읽는다.
+프로젝트 범위의 스킬은 모든 에이전트의 사본을 함께 갱신하고 `check-ui-skills.mjs`를 다시 실행한다.
 가이드와 설치된 판이 다르면 원본의 실제 동작을 확인한 뒤 팀 지침을 갱신한다.
