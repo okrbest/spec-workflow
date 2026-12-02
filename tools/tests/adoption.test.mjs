@@ -97,7 +97,8 @@ for (const fork of [false, true]) for (const defaultAgent of Object.keys(AGENT_S
     assert.match(run(target, 'specify', ['workflow', 'resolve', 'speckit']), /project:project-converge/);
     if (fork && defaultAgent === 'claude') {
       for (const suite of ['workflow-wiring', 'upgrade-integrations', 'agent-setup']) {
-        const result = run(target, 'node', [`.specify/scripts/tests/${suite}.test.mjs`]);
+        // Ask for TAP: Node 22 prints it when stdout is not a terminal, Node 24 prints the spec reporter there.
+        const result = run(target, 'node', ['--test-reporter=tap', `.specify/scripts/tests/${suite}.test.mjs`]);
         assert.match(result, /^# fail 0$/m);
         assert.match(result, /^# skipped 0$/m);
         t.diagnostic(`${suite}: ${result.match(/^# tests \d+/m)[0]}; ${result.match(/^# pass \d+/m)[0]}`);
