@@ -30,7 +30,8 @@
 | 설치했는데 열려 있던 세션에 스킬이 없다 | 세션은 시작할 때의 플러그인만 읽는다 | 세션을 새로 연다 |
 | `spec-kit missing ... missing speckit-plan` | 받은 브랜치에 그 통합의 스킬이 없다 | `git status`와 무시 규칙을 확인하고 구성 검사를 실행한다. 통합 전체가 없으면 [03](03-adopt-standalone.md)의 스캐폴딩 단계를 확인한다 |
 | `check-ui-skills.mjs`가 UI 스킬을 `missing`으로 표시한다 | 그 앱이 읽는 프로젝트·개인 스킬 디렉터리 어디에도 스킬이 없다. 다른 앱에만 설치했거나 플러그인으로 설치했을 수 있다 | 설명의 `npx skills add` 명령으로 설치하고 세션을 새로 연다. 플러그인으로 설치했다면 새 세션의 스킬 목록으로 확인한다. [13](13-ui-design-workflow.md#설치하고-읽히는지-확인한다) |
-| `ui-ux-pro-max differs` 또는 `same-name differs` | 개인 홈에 같은 이름의 사본이 있고 프로젝트 사본과 판이 다르다. 앱이 개인 사본을 먼저 읽으면 팀과 다른 지침·데이터를 쓴다 | 개인 사본을 프로젝트 판으로 맞추거나 지운다. 스킬의 스크립트는 프로젝트 사본의 경로로 실행한다. [13](13-ui-design-workflow.md#개인-사본과-프로젝트-사본이-겹칠-때) |
+| `ui-ux-pro-max differs` 또는 `same-name differs` | 개인 홈에 같은 이름의 사본이 있고 프로젝트 사본과 판이 다르다. 앱이 개인 사본을 먼저 읽으면 팀과 다른 지침·데이터를 쓴다 | `ui-ux-pro-max`는 개인 사본을 지운다. 다른 스킬은 맞추거나 지운다. 스킬의 스크립트는 프로젝트 사본의 경로로 실행한다. [13](13-ui-design-workflow.md#개인-사본을-정리한다) |
+| `ui-ux-pro-max unpinned` | 프로젝트에 `ui-ux-pro-max`가 있지만 `skills-lock.json`에 릴리스 태그가 없다. `uipro`로 설치했거나 태그 없이 설치했다 | 담당자가 지우고 `#vX.Y.Z`를 붙여 Skills CLI로 다시 설치한다. [13](13-ui-design-workflow.md#판을-올린다) |
 | 프로젝트의 UI 스킬을 갱신했는데 검색 결과가 팀원과 다르다 | 개인 사본이 예전 판으로 남아 먼저 읽혔다. 스킬 목록에는 차이가 드러나지 않는다 | `node .specify/scripts/check-ui-skills.mjs`를 실행해 `differs` 항목을 확인한다 |
 | `specify cli check ... see the upgrade guide` | CLI 판이 저장소의 스캐폴딩 판과 다르다 | 일상 개발에는 영향이 없다. 업그레이드를 하려면 [08](08-upgrade.md)을 따른다 |
 

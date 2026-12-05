@@ -1,4 +1,4 @@
-// spec-workflow v1.4.0
+// spec-workflow v1.5.0
 // Reports, for each agent app, whether the optional UI design skills (frontend-design, web-design-guidelines,
 // ui-ux-pro-max) can be found, and whether a personal copy of a project skill has drifted from the project copy.
 // A project may commit a skill or leave it to each developer, so both places are read. Nothing is changed.
@@ -14,13 +14,22 @@ import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { AGENT_SKILL_DIRS, agentsOf, readWorkflowEnv, skillDirOf } from './lib/workflow-env.mjs';
+import { AGENT_SKILL_DIRS, agentsOf, readWorkflowEnv } from './lib/workflow-env.mjs';
 
 const UI_SKILLS = [
   { name: 'frontend-design', source: 'anthropics/skills' },
   { name: 'web-design-guidelines', source: 'vercel-labs/agent-skills' },
-  { name: 'ui-ux-pro-max', source: 'nextlevelbuilder/ui-ux-pro-max-skill', bundle: ['scripts/search.py', 'data'] },
+  // Search scripts and data make results depend on the version, so the team keeps one copy in the repository,
+  // installed with the Skills CLI and pinned to a release tag (source#vX.Y.Z) in skills-lock.json.
+  { name: 'ui-ux-pro-max', source: 'nextlevelbuilder/ui-ux-pro-max-skill', bundle: ['scripts/search.py', 'data'], pinned: true },
 ];
+// Where each app reads project skills. The Skills CLI puts one copy in .agents/skills for Codex and Cursor
+// ("universal") and links it into .claude/skills; uipro writes .cursor/skills instead.
+const PROJECT_SKILL_DIRS = {
+  claude: ['.claude/skills'],
+  codex: ['.agents/skills'],
+  'cursor-agent': ['.cursor/skills', '.agents/skills'],
+};
 // Where each app reads personal skills, under the home directory. The Skills CLI keeps one copy in ~/.agents/skills
 // for Codex and Cursor and links it into ~/.claude/skills.
 const PERSONAL_SKILL_DIRS = {
@@ -84,46 +93,75 @@ function sameVersion(personal, project, personalDir, projectDir) {
   });
 }
 
+// The project copy an agent reads, if any.
+function projectCopy(agent, name) {
+  const dir = PROJECT_SKILL_DIRS[agent].find(candidate => hasSkill(join(root, candidate, name)));
+  return dir ? { dir, label: `${dir}/${name}`, path: join(root, dir, name) } : null;
+}
+
 // The personal copies of one skill for one agent, each with whether it matches the project copy.
 function personalCopies(agent, name) {
-  const projectDir = skillDirOf(agent);
-  const project = join(root, projectDir, name);
+  const project = projectCopy(agent, name);
   return PERSONAL_SKILL_DIRS[agent]
     .filter(dir => hasSkill(join(home, dir, name)))
     .map(dir => ({
       label: `~/${dir}/${name}`,
       path: join(home, dir, name),
-      same: hasSkill(project) ? sameVersion(join(home, dir, name), project, dir, projectDir) : true,
+      same: project ? sameVersion(join(home, dir, name), project.path, dir, project.dir) : true,
     }));
 }
 
-const ADVICE = 'the app may load the personal copy: bring it to the project version or remove it';
+// The release tag skills-lock.json records for a skill (Skills CLI 'source#tag'); uipro writes no lock file.
+function lockedRef(name) {
+  try {
+    return JSON.parse(readFileSync(join(root, 'skills-lock.json'), 'utf8')).skills?.[name]?.ref ?? '';
+  } catch {
+    return '';
+  }
+}
 
-function uiSkill(agent, { name, source, bundle = [] }) {
-  const projectDir = skillDirOf(agent);
-  const project = hasSkill(join(root, projectDir, name));
+const ADVICE = 'the app may load the personal copy instead: remove the personal copy ' +
+  '(npx skills remove <name> -g -y; uipro uninstall --ai <agent> --global for uipro installs)';
+const pinnedInstall = ({ name, source }) =>
+  `npx skills add '${source}#<release tag>' --skill ${name} -a claude-code codex cursor -y`;
+
+function uiSkill(agent, skill) {
+  const { name, source, bundle = [], pinned = false } = skill;
+  const project = projectCopy(agent, name);
   const personal = personalCopies(agent, name);
+  const advice = ADVICE.replace('<name>', name).replace('<agent>', agent === 'cursor-agent' ? 'cursor' : agent);
+  if (pinned && !project) {
+    const remove = personal.length ? `, then remove the personal copy: npx skills remove ${name} -g -y` : '';
+    const where = personal.length ? `only personal ${personal[0].label}` : `not found in ${PROJECT_SKILL_DIRS[agent].join(', ')}`;
+    return ['missing', `${where}; install it for the project pinned to a release tag: ${pinnedInstall(skill)}${remove}`];
+  }
   if (!project && !personal.length) {
-    const places = [projectDir, ...PERSONAL_SKILL_DIRS[agent].map(dir => `~/${dir}`)].join(', ');
+    const places = [...PROJECT_SKILL_DIRS[agent], ...PERSONAL_SKILL_DIRS[agent].map(dir => `~/${dir}`)].join(', ');
     const command = `npx skills add ${source} --skill ${name} -a ${SKILLS_CLI_AGENT[agent]} -y`;
     return ['missing', `not found in ${places}; ${command} (add -g to install it for yourself only)`];
   }
-  const used = project ? { label: `${projectDir}/${name}`, path: join(root, projectDir, name) } : personal[0];
+  const used = project ?? personal[0];
   const absent = bundle.filter(part => !existsSync(join(used.path, part)));
   if (absent.length) return ['missing', `${used.label} has no ${absent.join(' or ')}; install the whole skill again`];
   if (!project) return ['ok', `personal ${personal[0].label}`];
+  const ref = pinned ? lockedRef(name) : '';
+  if (pinned && !ref) {
+    return ['unpinned', `skills-lock.json does not pin ${name} to a release tag (uipro or an untagged install); ` +
+      `reinstall it: npx skills remove ${name} -y && ${pinnedInstall(skill)}`];
+  }
   const stale = personal.find(copy => !copy.same);
-  if (stale) return ['differs', `personal ${stale.label} differs from project ${projectDir}/${name}; ${ADVICE}`];
-  return ['ok', `project ${projectDir}/${name}${personal.length ? '; personal copy matches' : ''}`];
+  if (stale) return ['differs', `personal ${stale.label} differs from project ${project.label}; ${advice}`];
+  return ['ok', `project ${project.label}${ref ? ` (${ref})` : ''}${personal.length ? '; personal copy matches' : ''}`];
 }
 
 // An installer such as uipro adds companion skills beside the one that was asked for, in the project and at home.
 // Any project skill can be shadowed by a personal copy of the same name, so the rest are compared as well.
 function sameName(agent) {
-  const projectDir = skillDirOf(agent);
-  const dir = join(root, projectDir);
   const named = new Set(UI_SKILLS.map(skill => skill.name));
-  const names = existsSync(dir) ? readdirSync(dir).filter(name => !named.has(name) && hasSkill(join(dir, name))) : [];
+  const names = [...new Set(PROJECT_SKILL_DIRS[agent].flatMap(projectDir => {
+    const dir = join(root, projectDir);
+    return existsSync(dir) ? readdirSync(dir).filter(name => !named.has(name) && hasSkill(join(dir, name))) : [];
+  }))];
   const copies = names.flatMap(name => personalCopies(agent, name));
   const stale = copies.filter(copy => !copy.same).map(copy => copy.label);
   if (stale.length) return ['differs', `${stale.join(', ')} differ${stale.length === 1 ? 's' : ''} from the project; ${ADVICE}`];
@@ -146,10 +184,11 @@ for (const entry of rows) {
   console.log(`${entry.agent.padEnd(agentWidth)}  ${entry.item.padEnd(itemWidth)}  ${entry.state.padEnd(stateWidth)}  ${entry.detail}`);
 }
 const count = state => rows.filter(entry => entry.state === state).length;
-const [missing, differs] = [count('missing'), count('differs')];
+const [missing, differs, unpinned] = [count('missing'), count('differs'), count('unpinned')];
 console.log(
-  missing || differs
-    ? `\nUI skills incomplete: ${missing} missing, ${differs} differ. Tell the developer before changing their home directory.`
+  missing || differs || unpinned
+    ? `\nUI skills incomplete: ${missing} missing, ${differs} differ, ${unpinned} unpinned. ` +
+      'Tell the developer before changing their home directory.'
     : '\nUI skills: nothing missing. Confirm in a new session of each app that the skills load.',
 );
-if (missing || differs) process.exitCode = 1;
+if (missing || differs || unpinned) process.exitCode = 1;

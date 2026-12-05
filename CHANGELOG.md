@@ -4,6 +4,20 @@
 버전 규칙은 다음과 같다. 대상 저장소가 다시 복사해야 하는 동작 변경은 MINOR, 표기만 바뀌면 PATCH, 설정 키를 지우거나
 의미를 바꾸면 MAJOR다. 다시 복사하는 절차는 [업그레이드](docs/08-upgrade.md)에 있다.
 
+## 1.5.0 — 2026-12-05
+
+- `ui-ux-pro-max`의 설치 방식을 하나로 정했다. 프로젝트 전용으로 Skills CLI를 써서 원본 릴리스 태그(`#vX.Y.Z`)로 고정한다.
+  `uipro`, Claude 마켓플레이스 플러그인, `gh skill install`, 개인 홈 사본은 쓰지 않는다. 개인 사본은 모든 프로젝트가 함께 읽어
+  프로젝트마다 다른 판에 맞출 수 없고, Claude Code는 개인 사본을 먼저 읽기 때문이다.
+- `check-ui-skills.mjs`가 이 규칙을 검사한다. 개인 홈에만 있으면 `missing`, 락 파일에 릴리스 태그가 없으면 새 상태 `unpinned`(종료 코드 1)다.
+  `ok`에는 고정한 태그를 함께 보여 준다. `differs`의 안내는 개인 사본을 지우라는 내용으로 바꿨다.
+- Cursor의 프로젝트 사본을 `.cursor/skills`뿐 아니라 `.agents/skills`에서도 찾는다. Skills CLI는 Cursor용 사본을 `.agents/skills`에 두므로
+  예전 판은 Cursor의 개인 사본과 프로젝트 사본의 차이를 놓쳤다.
+- [13 UI 디자인 스킬 결합](docs/13-ui-design-workflow.md)에 판 올리기, 락 파일 복원(`-a` 필수), 개인 사본 정리, `uipro` 동반 스킬 주의를 정리했다.
+- 기존 도입 프로젝트는 `check-ui-skills.mjs`와 `tests/ui-skills.test.mjs`를 다시 복사한다. `ui-ux-pro-max`를 `uipro`나 태그 없이 설치했다면
+  담당자가 지우고 태그를 붙여 다시 설치한다. 문맥 파일의 UI 블록과 운영 문서의 설치 안내도 13번 문서에 맞춰 갱신한다.
+  설정 키와 preset의 규칙 내용은 그대로다.
+
 ## 1.4.0 — 2026-12-01
 
 - 앱별 적용 상태를 확인하는 `check-agent-setup.mjs`와 그 테스트를 추가했다. 저장소의 spec-kit 스킬과 개인 환경의 Superpowers 플러그인을
