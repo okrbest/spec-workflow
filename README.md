@@ -9,7 +9,7 @@ Claude·Codex·Cursor에 같은 명세 흐름과 Superpowers 실행 절차를 �
 | 독자 프로젝트 | 저장소를 직접 만들어 개발한다 | 기본 모듈 |
 | 포크 프로젝트 | 원본 저장소를 포크해서 독자적으로 개발하고, 원본의 변경도 계속 받아 온다 | 기본 모듈 + 원본 동기화 모듈 |
 
-표준 판: **spec-workflow v1.4.0**([변경 기록](CHANGELOG.md))
+표준 판: **spec-workflow v1.5.0**([변경 기록](CHANGELOG.md))
 
 ## 결합 흐름
 

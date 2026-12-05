@@ -91,4 +91,4 @@ bash .specify/scripts/bash/upstream-sync.sh baseline <원본 SHA> "<어떻게 �
 - 작업 브랜치가 아니라 기본 브랜치를 기준으로 하는 충돌 예측과 미반영 계산
 - 규모만으로 spec 전환을 정하는 기준
 
-<!-- spec-workflow v1.4.0 -->
+<!-- spec-workflow v1.5.0 -->

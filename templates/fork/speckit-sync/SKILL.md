@@ -3,7 +3,7 @@ name: speckit-sync
 description: Evaluate upstream commits one at a time, oldest first, and apply each (cherry-pick, adapt, exclude, spec or skip) only after the user decides, keeping the upstream ledger current.
 ---
 
-<!-- spec-workflow v1.4.0: sync -->
+<!-- spec-workflow v1.5.0: sync -->
 # 원본 동기화
 
 ## User Input

@@ -1,4 +1,4 @@
-<!-- spec-workflow v1.4.0: project -->
+<!-- spec-workflow v1.5.0: project -->
 ## Project workflow
 
 Read `.specify/memory/constitution.md` and `{{WORKFLOW_DOC}}` from the repository root.

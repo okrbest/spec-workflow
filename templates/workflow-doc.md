@@ -2,7 +2,7 @@
 
 이 문서는 이 저장소에서 spec-kit과 Superpowers를 함께 쓰는 방법을 정한다. 원칙의 정본은
 [constitution]({{WORKFLOW_DOC_TO_ROOT}}/.specify/memory/constitution.md)이고, 프로젝트 값의 정본은 `.specify/workflow.env`다.
-표준은 spec-workflow v1.4.0을 따른다.
+표준은 spec-workflow v1.5.0을 따른다.
 
 ## 준비
 
@@ -22,7 +22,7 @@
 
 ## 요청을 먼저 분류한다
 
-<!-- spec-workflow v1.4.0: routing -->
+<!-- spec-workflow v1.5.0: routing -->
 모든 요청은 편집 전에 다음 순서로 판단한다. 파일 수·수정 줄 수·예상 시간보다 동작과 영향 범위를 기준으로 삼는다.
 이 절차는 에이전트가 문맥 지침을 읽고 실행한다. 셸이나 별도 분류기가 대화 내용을 가로채 실행하는 방식은 아니다.
 
@@ -208,4 +208,4 @@ bash .specify/scripts/bash/upstream-sync.sh signals <hash>  # 현재 HEAD 기준
 복사한 파일의 `spec-workflow vX.Y.Z` 표기로 쓰고 있는 표준 판을 확인한다. 표준이 바뀌면 spec-workflow의 변경 기록을 보고,
 같은 렌더링 도구로 바뀐 템플릿과 스크립트를 다시 복사한 뒤 wiring 검사와 테스트를 실행한다.
 
-<!-- spec-workflow v1.4.0 -->
+<!-- spec-workflow v1.5.0 -->

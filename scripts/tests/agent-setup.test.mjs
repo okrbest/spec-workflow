@@ -1,4 +1,4 @@
-// spec-workflow v1.4.0
+// spec-workflow v1.5.0
 // Runs check-agent-setup.mjs against a temporary repository, fake agent CLIs and a fake home directory,
 // so the result never depends on the plugins installed on the machine that runs the test.
 import { test } from 'node:test';

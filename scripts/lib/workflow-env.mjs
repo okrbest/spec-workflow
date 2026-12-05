@@ -1,4 +1,4 @@
-// spec-workflow v1.4.0
+// spec-workflow v1.5.0
 // Reads .specify/workflow.env, the one place a project keeps its workflow values.
 // The file is also `source`d by bash, so only the subset both can read is accepted:
 // KEY=value without spaces, KEY="double quoted" (\" \\ \$ \` escapes) or KEY='single quoted'.

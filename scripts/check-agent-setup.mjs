@@ -1,4 +1,4 @@
-// spec-workflow v1.4.0
+// spec-workflow v1.5.0
 // Reports, for each agent app, whether this repository's spec-kit skills are in place and whether the developer's
 // own environment has the Superpowers plugin. Plugins live outside the repository, so every developer runs this.
 //
