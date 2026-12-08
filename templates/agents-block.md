@@ -8,6 +8,7 @@
 `{{WORKFLOW_MAIN_BRANCH}}` 브랜치는 공표 기준이다. 편집 전에 작업 브랜치를 준비하거나 기존 작업 브랜치를 확인한다. 반영은 선형(`--ff-only` 또는 rebase merge)으로만 한다.
 spec-kit 스킬은 {{WORKFLOW_SKILL_DIRS}}에 있다. Superpowers 규율은 자동으로 적용되지 않는다. 단계마다 해당 스킬을 실제로 로드한다.
 구성은 `node .specify/scripts/check-workflow-wiring.mjs`로 검사한다.
+사용자의 요청으로 사용자에게 설명을 제공하거나 작성을 요청하는 문서를 만들 때는 `spec-docs/` 아래에 만든다.
 
 ### 요청을 먼저 분류한다
 

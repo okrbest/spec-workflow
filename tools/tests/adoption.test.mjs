@@ -69,7 +69,7 @@ for (const fork of [false, true]) for (const defaultAgent of Object.keys(AGENT_S
     for (const [template, destination] of [
       ['constitution.md', '.specify/memory/constitution.md'],
       ['implementation-discipline.md', '.specify/implementation-discipline.md'],
-      ['workflow-doc.md', 'docs/workflow.md'], ['ci/workflow-check.yml', '.github/workflows/workflow-check.yml'],
+      ['workflow-doc.md', 'spec-docs/workflow.md'], ['ci/workflow-check.yml', '.github/workflows/workflow-check.yml'],
       ['agents-block.md', 'AGENTS.md'], ['agents-block.md', 'CLAUDE.md'],
     ]) render(template, join(target, destination), true);
     write(join(target, '.gitignore'), readFileSync(join(source, 'templates/gitignore.fragment'), 'utf8'));

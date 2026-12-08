@@ -12,7 +12,7 @@
 | 에이전트 | `WORKFLOW_AGENTS` | `claude codex cursor-agent` |
 | 기본 에이전트 | `WORKFLOW_DEFAULT_AGENT` | `claude`. 팀이 선택한 통합으로 변경 가능 |
 | 문맥 파일 | `WORKFLOW_CONTEXT_FILES` | `AGENTS.md CLAUDE.md`. 공유하려면 CLAUDE.md에서 `@AGENTS.md` import |
-| 운영 문서 | `WORKFLOW_DOC` | `docs/workflow.md` |
+| 운영 문서 | `WORKFLOW_DOC` | `spec-docs/workflow.md` |
 | 아키텍처 | constitution 원칙 II | 실제 영역·경계·설계 문서. 새 프로젝트는 constitution·plan에서 정한다 |
 | 생성 파일 | constitution 원칙 II | 실제 생성 경로와 재생성 명령. 없으면 없음 |
 | 라이선스 | constitution 원칙 II | 대상 저장소의 라이선스·저작권 고지·헤더 규칙 |
@@ -24,6 +24,9 @@
 | 커밋 훅·포매터 | ignore 설정, `WORKFLOW_EXTRA_CHECKS` | 실제 관리 파일을 바꾸는 도구만 확인해서 제외 규칙 작성 |
 | 에이전트 무시 규칙 | `.gitignore` | 세 통합의 `speckit-*`는 공유하고 개인 설정은 제외 |
 | CI | `.github/workflows/workflow-check.yml` 또는 기존 CI | 검사 명령을 대상 CI에서 실행 |
+
+운영 문서처럼 사용자의 요청으로 만드는 문서 가운데, 사용자에게 설명을 제공하거나 사용자에게 작성을 요청하는 문서는 `spec-docs/` 아래에 둔다.
+`docs/`는 제품 문서나 원본 소유 파일이 이미 쓰는 경우가 많고, 저장소에 따라 `.gitignore`가 무시한다.
 
 코드가 없는 새 프로젝트는 아직 실행할 수 없는 테스트를 통과로 쓰지 않는다.
 첫 plan·tasks에 검증 환경 구축을 포함하고, 구현 전 기준선을 측정한다.
